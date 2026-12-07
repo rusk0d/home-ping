@@ -133,6 +133,10 @@ FRIDGE_DOOR_FALL_C = 0.5
 # "Fridge door open?" only while the reading is within this of the peak (#420): one already
 # cooling is a shut door, and the next reading closes the rise or pushes after all
 FRIDGE_DOOR_PEAK_C = 0.2
+# ...or once it has been this long since the start and the reading is no warmer than the warm
+# limit: a fridge that settled at a new level, e.g. coming back from too cold, never falls from
+# its peak. A door really left open is well past the warm limit within the hour.
+FRIDGE_DOOR_SETTLED_MINUTES = 60
 # "Loading the fridge" (#419): the app can hold the warm and door pushes for up to this long
 FRIDGE_LOADING_MAX_MINUTES = 180
 # A fridge temperature outside this is a sensor glitch, not the fridge (#352): the DS18B20

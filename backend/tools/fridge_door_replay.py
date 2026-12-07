@@ -10,6 +10,7 @@ The options override the config values for this run only. Read-only; never pushe
 """
 
 import argparse
+import json
 from datetime import timedelta
 
 from _common import connect_ro
@@ -33,6 +34,7 @@ def main():
     fridge.FRIDGE_DOOR_FALL_C, fridge.FRIDGE_DOOR_PEAK_C = args.fall, args.peak
 
     conn = connect_ro()
+    conn_lim = connect_ro()
     rows = [(parse_ts(r["ts"]), r["temp"]) for r in conn.execute(
         "SELECT ts, temp FROM readings WHERE device = ? AND temp IS NOT NULL ORDER BY ts",
         (config.FRIDGE_DEVICE,))]
@@ -44,6 +46,14 @@ def main():
           f"{args.rise_minutes} min, open after {args.open_minutes} min, closed within {args.closed} °C "
           f"or {args.fall} °C below the peak; open only within {args.peak} °C of it")
 
+    # The node's newest limits, as the backend uses them (the cold limit and the warm one)
+    try:
+        saved = conn_lim.execute("SELECT value FROM system_state WHERE key = 'fridge_limits'").fetchone()
+        lim = fridge.valid_limits(json.loads(saved[0])) if saved else None
+    except (ValueError, TypeError):
+        lim = None
+    lim = lim or dict(config.FRIDGE_LIMITS_DEFAULT)
+    conn_lim.close()
     keep = timedelta(minutes=args.rise_minutes + 1)
     rise, pushed, rises, opens = None, False, 0, 0
     lo = 0
@@ -51,7 +61,7 @@ def main():
         while rows[lo][0] < ts - keep:
             lo += 1
         before = rise
-        rise, event = fridge.door_step(rise, rows[lo:i + 1])
+        rise, event = fridge.door_step(rise, rows[lo:i + 1], lim)
         if rise and not before:
             rises += 1
             print(f"  {ts}  rise from {rise[1]:.1f} to {temp:.1f} °C (since {rise[0]})")

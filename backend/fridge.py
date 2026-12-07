@@ -30,7 +30,7 @@ import alerts
 import state
 from config import (
     FRIDGE_DEVICE, FRIDGE_LIMITS_DEFAULT, FRIDGE_VALID, FRIDGE_DOOR_CLOSED_C, FRIDGE_DOOR_FALL_C, FRIDGE_DOOR_OPEN_MINUTES,
-    FRIDGE_DOOR_PEAK_C, FRIDGE_DOOR_RISE_C,
+    FRIDGE_DOOR_PEAK_C, FRIDGE_DOOR_RISE_C, FRIDGE_DOOR_SETTLED_MINUTES,
     FRIDGE_DOOR_RISE_MINUTES, NOTIFICATION_COOLDOWN,
 )
 from store import db, get_state, log_event, parse_ts, set_state, utcnow
@@ -230,7 +230,7 @@ DOOR = alerts.Excursion("fridge_door", "fridge", DEVICE, {"event": "FRIDGE_DOOR"
                         ignore_quiet=True)
 
 
-def door_step(rise, recent):
+def door_step(rise, recent, lim=None):
     """One reading through the door rule; also used by tools/fridge_door_replay.py.
 
     [rise]: (start datetime, base °C, peak °C) of the fast rise being watched, or None.
@@ -238,19 +238,25 @@ def door_step(rise, recent):
     oldest first, the newest last. Returns (rise, event): event "open" while the door looks
     left open, FRIDGE_DOOR_OPEN_MINUTES in and still near its peak (#420; every such reading,
     the push itself is once), "closed" when a watched rise is over: back near the base, or
-    cooling down from its peak (#411).
+    cooling down from its peak (#411), or settled: FRIDGE_DOOR_SETTLED_MINUTES in and no warmer
+    than the warm limit.
+    [lim]: the node's limits (limits()); None = FRIDGE_LIMITS_DEFAULT. A rise from below the cold
+    limit is the fridge coming back from too cold, not a door.
     """
+    lim = lim or FRIDGE_LIMITS_DEFAULT
     ts, temp = recent[-1]
     if rise is None:
         window = [r for r in recent if r[0] >= ts - timedelta(minutes=FRIDGE_DOOR_RISE_MINUTES)]
         # The newest of the lowest readings: the last one before the door opened, so the
         # minutes count from the opening, not from a steady stretch before it
         start, base = min(window, key=lambda r: (r[1], -r[0].timestamp()))
-        if temp - base < FRIDGE_DOOR_RISE_C:
+        if temp - base < FRIDGE_DOOR_RISE_C or base < lim["cold"]:
             return None, None
         rise = (start, base, temp)
     start, base, peak = rise
     if temp <= base + FRIDGE_DOOR_CLOSED_C or temp <= peak - FRIDGE_DOOR_FALL_C:
+        return None, "closed"
+    if ts - start >= timedelta(minutes=FRIDGE_DOOR_SETTLED_MINUTES) and temp <= lim["warm"]:
         return None, "closed"
     peak = max(peak, temp)
     # Open only while still near the peak (#420): a reading already falling from it is a shut
@@ -286,7 +292,7 @@ def check_door(now=None):
     rise = (parse_ts(start), float(base), float(peak[0]) if peak else float(base)) if saved else None
 
     watched = rise
-    rise, event = door_step(rise, recent)
+    rise, event = door_step(rise, recent, limits())
     new = f"{rise[0].strftime('%Y-%m-%d %H:%M:%S')}|{rise[1]}|{rise[2]}" if rise else ""
     if new != saved:
         set_state("fridge_door_rise", new)
@@ -296,9 +302,13 @@ def check_door(now=None):
         DOOR.start("FRIDGE_DOOR_OPEN", f"temp={temp} (was {rise[1]} {minutes} min ago)",
                    "Fridge door open?", f"Up from {rise[1]:.1f} to {temp:.1f} °C in {minutes} min and not cooling down")
     elif event == "closed":
-        # Back near where it started, or closed by the fall from the peak (#411) while still
-        # warm: "Back to 12.8 °C" read as if it were fine again (#421)
-        back = temp <= watched[1] + FRIDGE_DOOR_CLOSED_C
-        body = f"Back to {temp:.1f} °C" if back else f"Cooling down again, {temp:.1f} °C now"
-        DOOR.end("FRIDGE_DOOR_CLOSED", f"temp={temp}" + ("" if back else " (cooling)"), "Fridge door closed", body)
+        # Back near where it started, closed by the fall from the peak (#411) while still warm
+        # ("Back to 12.8 °C" read as if it were fine again, #421), or settled at a new level
+        if temp <= watched[1] + FRIDGE_DOOR_CLOSED_C:
+            how, body = "", f"Back to {temp:.1f} °C"
+        elif temp <= watched[2] - FRIDGE_DOOR_FALL_C:
+            how, body = " (cooling)", f"Cooling down again, {temp:.1f} °C now"
+        else:
+            how, body = " (settled)", f"Steady at {temp:.1f} °C"
+        DOOR.end("FRIDGE_DOOR_CLOSED", f"temp={temp}{how}", "Fridge door closed", body)
     return event
