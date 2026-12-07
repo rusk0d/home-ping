@@ -372,7 +372,8 @@ The backend's own rule, from the readings (the node's `alert` doesn't know about
 
 - **Rise**: the newest reading at least `FRIDGE_DOOR_RISE_C` (2.0 °C) above the lowest of the
   last `FRIDGE_DOOR_RISE_MINUTES` (5). The newest of those lowest readings is the base and the
-  start. A compressor cycle warms far slower than that.
+  start. A compressor cycle warms far slower than that. A base below the node's cold limit
+  (`limits.cold`) starts no rise: that is the fridge coming back from too cold (#495).
 - **Open**: still above base + `FRIDGE_DOOR_CLOSED_C` (1.0 °C) `FRIDGE_DOOR_OPEN_MINUTES` (10)
   after the start, and within `FRIDGE_DOOR_PEAK_C` (0.2 °C) of the rise's peak (since #420: one
   already cooling is a shut door; the next readings close the rise or push after all) → `Fridge door open?` / `Up from 3.0 to 7.5 °C in 10 min and not cooling down`.
@@ -381,7 +382,10 @@ The backend's own rule, from the readings (the node's `alert` doesn't know about
   below the rise's peak (since #411: warm food keeps a shut fridge warm for hours, a door left
   open doesn't cool down) → the rise is over; after a sent push `Fridge door closed` replaces it:
   `Back to 3.6 °C` when back near the base, `Cooling down again, 12.8 °C now` when the fall from
-  the peak ended it while still warm (#421; logged `temp=12.8 (cooling)`). A door shut within a
+  the peak ended it while still warm (#421; logged `temp=12.8 (cooling)`). Also closed once
+  `FRIDGE_DOOR_SETTLED_MINUTES` (60) after the start the reading is no warmer than the node's warm
+  limit (`limits.warm`): the fridge settled at a new level and never falls from its peak (#495;
+  `Steady at 1.1 °C`, logged `temp=1.1 (settled)`). A door shut within a
   few minutes cools back before 10 min: nothing is pushed.
 - data `{"event": "FRIDGE_DOOR", "device": "fridge_temp_esp32"}`: its own notification slot (not
   the temperature alert's). Logs `FRIDGE_DOOR_OPEN` / `FRIDGE_DOOR_CLOSED`.
@@ -522,3 +526,4 @@ Fixed mismatches, oldest first (issue number: what changed).
 - #449: a push times out after 10 s (was firebase-admin's 120 s, which held up MQTT ingestion).
 - #464: pushes are sent on a worker thread; a caller waits at most 3 s, then treats the push as failed and retries it.
 - #476: every node silent is one "Home offline" / "Home back online" push instead of one pair per node; no node check while the backend's MQTT connection is down or for 5 min after it is back.
+- #495: the fridge door rule starts no rise below the cold limit, and closes a rise that has settled at or below the warm limit after 60 min ("Steady at <t> °C").
