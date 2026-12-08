@@ -46,6 +46,11 @@ When a build or test needs these, use the example files with fake values.
 - Keep changes small and focused, one component per change where possible.
 - Don't add dependencies without saying why.
 - Never hard-code credentials, IPs or tokens; use the config files above.
+- Bug fixes: one issue per finding and one PR per component (backend / app / firmware). Never push to
+  main. Once the owner says a PR is merged, run `git switch main && git pull` before the next task.
+- Any recursive grep over firmware/, backend/, web/ or android/ must exclude secrets.h, .env,
+  config.js, google-services.json, the Firebase service-account JSON and local.properties, or
+  use `git grep`. A Wi-Fi password was printed once.
 
 # Commands
 - Backend (production): runs as a systemd service on the server
