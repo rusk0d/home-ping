@@ -15,7 +15,7 @@ from support import check, quiet_now
 
 # ---- test_issue245_air_observe ----
 # #245: window openings from the CO₂/temperature readings, CO₂ excursions while someone is
-# home, and the Open-Meteo weather. The pushes themselves are in test_issue245_air_pushes.py.
+# home, and the Open-Meteo weather. The pushes themselves are in test_air.py (test_issue245_air_pushes).
 
 def test_issue245_air_observe(env):
     import sqlite3
