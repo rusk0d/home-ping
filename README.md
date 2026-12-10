@@ -305,3 +305,17 @@ need the same line.
 
 A ban covers the whole site (ports 80/443) for that IP. To lift one:
 `fail2ban-client set home-ping-api unbanip <ip>`.
+
+### Known limit: one shared API login
+
+The REST API has one Basic login for every client (`API_USER` / `API_PASS` in the backend's
+`.env`). The Android app gets it at build time from `android/local.properties` and stores it in
+`BuildConfig`, so it is a plain string inside the APK. Two consequences:
+
+- Anyone who has the APK file has full API access, including arm/disarm and the notification
+  switches. Don't share the APK, and keep it out of CI artifacts.
+- Changing the password means changing `.env`, restarting the backend, then rebuilding and
+  reinstalling the app.
+
+That's acceptable for a system with one user. If a second user ever appears, the fix is a
+token per device, issued on first run and revocable on the server.
