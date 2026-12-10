@@ -1,3 +1,76 @@
 <resources>
     <string name="widget_description">Temperature, humidity and occupancy with gauges</string>
+
+    <!-- Texts from the layouts (#509). Placeholders and units are not translatable. -->
+    <string name="back">Back</string>
+    <string name="devices">Devices</string>
+    <string name="what_each_node_reports_about">What each node reports about itself</string>
+    <string name="loading">Loading…</string>
+    <string name="history">History</string>
+    <string name="last_7_days_hourly_averages">Last 7 days, hourly averages</string>
+    <string name="t_7_days">7 days</string>
+    <string name="t_30_days">30 days</string>
+    <string name="t_12_months">12 months</string>
+    <string name="can_t_reach_the_server">Can\'t reach the server</string>
+    <string name="temperature">Temperature</string>
+    <string name="placeholder_dash" translatable="false">--</string>
+    <string name="humidity">Humidity</string>
+    <string name="co2" translatable="false">CO₂</string>
+    <string name="pressure">Pressure</string>
+    <string name="occupied_time_per_day">Occupied time per day</string>
+    <string name="fridge">Fridge</string>
+    <string name="home_ping" translatable="false">Home Ping</string>
+    <string name="sensors_at_home">Sensors at home</string>
+    <string name="a_device_needs_a_look">A device needs a look</string>
+    <string name="notification_settings">Notification settings</string>
+    <string name="notifications">Notifications</string>
+    <string name="saved_on_the_server_for">Saved on the server, for every phone</string>
+    <string name="waiting">waiting…</string>
+    <string name="t_3_h_trend">3 h trend: --</string>
+    <string name="occupied_now">Occupied now</string>
+    <string name="confidence">confidence --</string>
+    <string name="ppm" translatable="false">ppm</string>
+    <string name="placeholder_sensor" translatable="false">sensor --</string>
+    <string name="loading_it_pause_alerts">Loading it? Pause alerts</string>
+    <string name="occupancy_today">Occupancy today</string>
+    <string name="last_24_hours">Last 24 hours</string>
+    <string name="avg_temp">Avg temp</string>
+    <string name="avg_humidity">Avg humidity</string>
+    <string name="avg_occupancy">Avg occupancy</string>
+    <string name="occupied_time">Occupied time</string>
+    <string name="show_muted">Show muted</string>
+    <string name="alerts">Alerts</string>
+    <string name="above_65_pct_or_below">Above 65% or below 25%</string>
+    <string name="below_18_c">Below 18 °C</string>
+    <string name="radar_disconnected">Radar disconnected</string>
+    <string name="a_radar_stops_sending_frames">A radar stops sending frames</string>
+    <string name="node_offline_back_online">Node offline / back online</string>
+    <string name="a_node_sends_nothing_for">A node sends nothing for 5 min</string>
+    <string name="pressure_falling_fast">Pressure falling fast</string>
+    <string name="down_3_hpa_or_more">Down 3 hPa or more in 3 h: storm likely</string>
+    <string name="air_quality">Air quality</string>
+    <string name="time_to_air_out_close">Time to air out, close the window, window open when leaving. Silent</string>
+    <string name="unusual_reading">Unusual reading</string>
+    <string name="far_from_the_usual_for">Far from the usual for this time of day, 2 h in a row</string>
+    <string name="too_cold_or_too_warm">Too cold, or too warm for 30 min (the node\'s limits); the door left open</string>
+    <string name="weekly_summary">Weekly summary</string>
+    <string name="sunday_evening_silent_night_co2">Sunday evening, silent: night CO₂, airing, fridge door, restarts, server</string>
+    <string name="occupancy_alert">Occupancy alert</string>
+    <string name="arm_when_i_leave_home">Arm when I leave home</string>
+    <string name="set_this_place_as_home">Set this place as home</string>
+    <string name="resume_auto_location">Resume auto (location)</string>
+    <string name="quiet_hours">Quiet hours</string>
+    <string name="mute_alerts_at_night">Mute alerts at night</string>
+    <string name="occupancy_alerts_fridge_too_warm">Occupancy alerts, \"Fridge too warm\" and \"Fridge door open?\" still come through</string>
+    <string name="from">From</string>
+    <string name="placeholder_time" translatable="false">--:--</string>
+    <string name="until">Until</string>
+    <string name="times_are_budapest_time_the">Times are Budapest time (the server\'s clock).</string>
+    <string name="temp">TEMP</string>
+    <string name="c">°C</string>
+    <string name="placeholder_space" translatable="false">" "</string>
+    <string name="humidity_2">HUMIDITY</string>
+    <string name="pct">%</string>
+    <string name="occupied">OCCUPIED</string>
+    <string name="refresh">Refresh</string>
 </resources>

@@ -56,12 +56,12 @@
                         style="@style/HomeLabel"
                         android:drawableStart="@drawable/ic_metric_temp"
                         android:drawableTint="@color/accent_temp"
-                        android:text="Temperature" />
+                        android:text="@string/temperature" />
 
                     <TextView
                         android:id="@+id/temp_value"
                         style="@style/HomeValue"
-                        android:text="--" />
+                        android:text="@string/placeholder_dash" />
 
                     <TextView
                         android:id="@+id/temp_chip"
@@ -89,7 +89,7 @@
                         <TextView
                             android:id="@+id/temp_age"
                             style="@style/HomeFoot"
-                            android:text="waiting…" />
+                            android:text="@string/waiting" />
                     </LinearLayout>
                 </com.david.homeenv.ui.AccentCard>
 
@@ -106,12 +106,12 @@
                         style="@style/HomeLabel"
                         android:drawableStart="@drawable/ic_metric_hum"
                         android:drawableTint="@color/accent_hum"
-                        android:text="Humidity" />
+                        android:text="@string/humidity" />
 
                     <TextView
                         android:id="@+id/humidity_value"
                         style="@style/HomeValue"
-                        android:text="--" />
+                        android:text="@string/placeholder_dash" />
 
                     <!-- Level chip, with the dew point next to it (#177) -->
                     <LinearLayout
@@ -158,7 +158,7 @@
                         <TextView
                             android:id="@+id/humidity_age"
                             style="@style/HomeFoot"
-                            android:text="waiting…" />
+                            android:text="@string/waiting" />
                     </LinearLayout>
                 </com.david.homeenv.ui.AccentCard>
             </LinearLayout>
@@ -184,12 +184,12 @@
                         style="@style/HomeLabel"
                         android:drawableStart="@drawable/ic_metric_pres"
                         android:drawableTint="@color/accent_pres"
-                        android:text="Pressure" />
+                        android:text="@string/pressure" />
 
                     <TextView
                         android:id="@+id/pressure_value"
                         style="@style/HomeValue"
-                        android:text="--" />
+                        android:text="@string/placeholder_dash" />
 
                     <TextView
                         android:id="@+id/pressure_chip"
@@ -199,7 +199,7 @@
                         android:id="@+id/pressure_trend"
                         style="@style/HomeFoot"
                         android:layout_marginTop="10dp"
-                        android:text="3 h trend: --" />
+                        android:text="@string/t_3_h_trend" />
                 </com.david.homeenv.ui.AccentCard>
 
                 <com.david.homeenv.ui.AccentCard
@@ -215,12 +215,12 @@
                         style="@style/HomeLabel"
                         android:drawableStart="@drawable/ic_metric_person"
                         android:drawableTint="@color/muted"
-                        android:text="Occupied now" />
+                        android:text="@string/occupied_now" />
 
                     <TextView
                         android:id="@+id/occupied_value"
                         style="@style/HomeValue"
-                        android:text="--" />
+                        android:text="@string/placeholder_dash" />
 
                     <TextView
                         android:id="@+id/occupied_chip"
@@ -230,7 +230,7 @@
                         android:id="@+id/confidence_value"
                         style="@style/HomeFoot"
                         android:layout_marginTop="10dp"
-                        android:text="confidence --" />
+                        android:text="@string/confidence" />
                 </com.david.homeenv.ui.AccentCard>
             </LinearLayout>
 
@@ -255,7 +255,7 @@
                         style="@style/HomeLabel"
                         android:drawableStart="@drawable/ic_metric_co2"
                         android:drawableTint="@color/accent_co2"
-                        android:text="CO₂" />
+                        android:text="@string/co2" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -266,13 +266,13 @@
                         <TextView
                             android:id="@+id/co2_value"
                             style="@style/HomeValue"
-                            android:text="--" />
+                            android:text="@string/placeholder_dash" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="4dp"
-                            android:text="ppm"
+                            android:text="@string/ppm"
                             android:textColor="@color/muted"
                             android:textSize="14sp" />
                     </LinearLayout>
@@ -305,12 +305,12 @@
                             style="@style/HomeFoot"
                             android:layout_width="0dp"
                             android:layout_weight="1"
-                            android:text="sensor --" />
+                            android:text="@string/placeholder_sensor" />
 
                         <TextView
                             android:id="@+id/co2_age"
                             style="@style/HomeFoot"
-                            android:text="waiting…" />
+                            android:text="@string/waiting" />
                     </LinearLayout>
                 </com.david.homeenv.ui.AccentCard>
 
@@ -328,12 +328,12 @@
                         style="@style/HomeLabel"
                         android:drawableStart="@drawable/ic_metric_temp"
                         android:drawableTint="@color/accent_temp"
-                        android:text="Fridge" />
+                        android:text="@string/fridge" />
 
                     <TextView
                         android:id="@+id/fridge_value"
                         style="@style/HomeValue"
-                        android:text="--" />
+                        android:text="@string/placeholder_dash" />
 
                     <TextView
                         android:id="@+id/fridge_alert"
@@ -361,7 +361,7 @@
                         android:paddingTop="4dp"
                         android:paddingBottom="4dp"
                         android:textColor="@color/accent_temp"
-                        android:text="Loading it? Pause alerts" />
+                        android:text="@string/loading_it_pause_alerts" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -374,12 +374,12 @@
                             style="@style/HomeFoot"
                             android:layout_width="0dp"
                             android:layout_weight="1"
-                            android:text="--" />
+                            android:text="@string/placeholder_dash" />
 
                         <TextView
                             android:id="@+id/fridge_age"
                             style="@style/HomeFoot"
-                            android:text="waiting…" />
+                            android:text="@string/waiting" />
                     </LinearLayout>
                 </com.david.homeenv.ui.AccentCard>
             </LinearLayout>
@@ -403,7 +403,7 @@
                         android:layout_weight="1"
                         android:drawableStart="@drawable/ic_metric_person"
                         android:drawableTint="@color/good"
-                        android:text="Occupancy today" />
+                        android:text="@string/occupancy_today" />
 
                     <TextView
                         android:id="@+id/occ_summary"
@@ -428,7 +428,7 @@
             <!-- Last 24 hours -->
             <TextView
                 style="@style/HomeSection"
-                android:text="Last 24 hours" />
+                android:text="@string/last_24_hours" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -442,13 +442,13 @@
                     android:layout_weight="1"
                     android:layout_marginEnd="6dp">
 
-                    <TextView style="@style/HomeLabel" android:text="Avg temp" />
+                    <TextView style="@style/HomeLabel" android:text="@string/avg_temp" />
 
                     <TextView
                         android:id="@+id/stats_avg_temp"
                         style="@style/HomeValue"
                         android:textSize="20sp"
-                        android:text="--" />
+                        android:text="@string/placeholder_dash" />
                 </com.david.homeenv.ui.AccentCard>
 
                 <com.david.homeenv.ui.AccentCard
@@ -457,13 +457,13 @@
                     android:layout_weight="1"
                     android:layout_marginStart="6dp">
 
-                    <TextView style="@style/HomeLabel" android:text="Avg humidity" />
+                    <TextView style="@style/HomeLabel" android:text="@string/avg_humidity" />
 
                     <TextView
                         android:id="@+id/stats_avg_humidity"
                         style="@style/HomeValue"
                         android:textSize="20sp"
-                        android:text="--" />
+                        android:text="@string/placeholder_dash" />
                 </com.david.homeenv.ui.AccentCard>
             </LinearLayout>
 
@@ -480,13 +480,13 @@
                     android:layout_weight="1"
                     android:layout_marginEnd="6dp">
 
-                    <TextView style="@style/HomeLabel" android:text="Avg occupancy" />
+                    <TextView style="@style/HomeLabel" android:text="@string/avg_occupancy" />
 
                     <TextView
                         android:id="@+id/stats_avg_occupancy"
                         style="@style/HomeValue"
                         android:textSize="20sp"
-                        android:text="--" />
+                        android:text="@string/placeholder_dash" />
                 </com.david.homeenv.ui.AccentCard>
 
                 <com.david.homeenv.ui.AccentCard
@@ -495,13 +495,13 @@
                     android:layout_weight="1"
                     android:layout_marginStart="6dp">
 
-                    <TextView style="@style/HomeLabel" android:text="Occupied time" />
+                    <TextView style="@style/HomeLabel" android:text="@string/occupied_time" />
 
                     <TextView
                         android:id="@+id/stats_occupied_hours"
                         style="@style/HomeValue"
                         android:textSize="20sp"
-                        android:text="--" />
+                        android:text="@string/placeholder_dash" />
                 </com.david.homeenv.ui.AccentCard>
             </LinearLayout>
 

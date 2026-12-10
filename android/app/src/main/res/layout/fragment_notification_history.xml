@@ -25,7 +25,7 @@
                 android:id="@+id/show_muted"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Show muted"
+                android:text="@string/show_muted"
                 android:textColor="@color/text"
                 android:textSize="15sp" />
 
@@ -33,7 +33,7 @@
                 android:id="@+id/status"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Loading…"
+                android:text="@string/loading"
                 android:textColor="@color/muted"
                 android:textSize="13sp"
                 android:layout_marginTop="4dp"
