@@ -24,6 +24,10 @@ android {
         buildConfigField("String", "API_BASE_URL", "\"${localProps.getProperty("API_BASE_URL", "https://www.example.com").trimEnd('/')}\"")
     }
 
+    // The unit tests (#503) run against the preview build: it needs no google-services.json,
+    // so CI can run them with the example config. AGP only makes unit tests for this type.
+    testBuildType = "preview"
+
     buildTypes {
         // Side-by-side test build (./gradlew assemblePreview): own package ID and
         // launcher name, so installing it doesn't replace the regular app.
@@ -80,4 +84,9 @@ dependencies {
     // Coroutines tied to a screen's lifecycle instead of raw threads (#125)
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.11.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
+
+    // JVM unit tests (#503). org.json: android.jar only has stubs of it, which throw in a
+    // JVM test; the real library stands in for the parsing code under test.
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20250517")
 }
