@@ -83,7 +83,6 @@ def device_info(device):
 
 
 # Presence (LD2410C radar) — the ONLY source of occupancy data.
-# PIR "occupied" fields from other devices are ignored.
 PRESENCE_DEVICE = next(d for d, info in DEVICES.items() if info.get("occupancy"))
 PRESENCE_SIGNAL_THRESHOLD = 15   # stationary readings below this energy are treated as noise
 # "confidence" everywhere in the API: % of a radar's rows in the last
@@ -150,8 +149,9 @@ FRIDGE_LIMITS_DEFAULT = {"cold": 0.0, "warm": 7.0, "hot": 8.0, "hysteresis": 0.5
 ROOM_DEVICES_SQL = "device NOT IN (" + ", ".join(f"'{d}'" for d in NON_ROOM_DEVICES) + ")"
 
 # Air-out helper (#245): window spells and CO₂ excursions, pushes under the "air" switch since
-# step 2 (logs-only 2026-10-19..24). Thresholds from the main node's readings of 2026-10-17..19 (a window opening fell 250-1000 ppm and 0.8-1.7 °C
-# in 10 min; closing it brought the temperature back +0.3-1.5 °C within 10 min).
+# step 2 (logs-only 2026-10-19..24). Thresholds from the main node's readings of 2026-10-17..19
+# (a window opening fell 250-1000 ppm and 0.8-1.7 °C in 10 min; closing it brought the
+# temperature back +0.3-1.5 °C within 10 min).
 AIR_DEVICE = next(d for d, info in DEVICES.items() if info.get("co2"))   # the main node
 AIR_CHECK_INTERVAL = 60           # seconds
 WINDOW_MINUTES = 10               # the changes below are over this many minutes

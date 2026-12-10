@@ -49,4 +49,4 @@ def test_issue82_history(env):
     for bad in ["0", "8", "abc", "-1", "2.5"]:
         rv = get(f"/api/hourly?days={bad}")
         check(f"days={bad} -> 400 JSON error", rv.status_code == 400 and "error" in rv.get_json())
-    check("hourly_occupancy_today() default unchanged", len(ingest.hourly_occupancy_today()) == 1)
+    check("hourly_occupancy() default unchanged", len(ingest.hourly_occupancy()) == 1)
