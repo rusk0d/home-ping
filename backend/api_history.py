@@ -13,7 +13,7 @@ from config import (
 from store import (
     db,
 )
-from ingest import hourly_occupancy_today
+from ingest import hourly_occupancy
 from api_common import require_auth
 
 log = logging.getLogger(__name__)
@@ -81,7 +81,7 @@ def hourly():
             GROUP BY 1
         """, (FRIDGE_DEVICE, since))
         fridge_rows = {r[0]: r[1:] for r in c.fetchall()}
-    occ_rows = hourly_occupancy_today()
+    occ_rows = hourly_occupancy()
 
     hours = sorted(set(env_rows) | set(air_rows) | set(occ_rows) | set(fridge_rows) | set(past_rows), reverse=True)
     out = []

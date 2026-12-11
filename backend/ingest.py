@@ -9,10 +9,12 @@ from datetime import datetime, timedelta
 
 import state
 from config import (
-    ALERT_MAX, ARRIVAL_CONFIRM_SECONDS, CO2_VALID, DEVICE_ID_MAX, DEVICES, ENV_VALID, FRIDGE_DEVICE, FRIDGE_VALID, HUMIDITY_HIGH_THRESHOLD, HUMIDITY_HYSTERESIS, HUMIDITY_LOW_THRESHOLD,
-    HISTORY_24H_TOPIC, ROOM_DEVICES_SQL, NOTIFICATION_COOLDOWN, OCCUPANCY_HOURLY_INTERVAL, OCCUPANCY_HOURLY_TOPIC,
-    NON_ROOM_DEVICES, PRESENCE_DEVICE, PRESENCE_SIGNAL_THRESHOLD, PRESSURE_DROP_THRESHOLD, PRESSURE_HYSTERESIS,
-    PRESSURE_WINDOW_HOURS, QUIET_MINUTES_BEFORE_ALERT, TEMP_HYSTERESIS, TEMP_THRESHOLD, TOPIC,
+    ALERT_MAX, ARRIVAL_CONFIRM_SECONDS, CO2_VALID, DEVICE_ID_MAX, DEVICES, ENV_VALID,
+    FRIDGE_DEVICE, FRIDGE_VALID, HUMIDITY_HIGH_THRESHOLD, HUMIDITY_HYSTERESIS,
+    HUMIDITY_LOW_THRESHOLD, HISTORY_24H_TOPIC, ROOM_DEVICES_SQL, NOTIFICATION_COOLDOWN,
+    OCCUPANCY_HOURLY_INTERVAL, OCCUPANCY_HOURLY_TOPIC, NON_ROOM_DEVICES, PRESENCE_DEVICE,
+    PRESENCE_SIGNAL_THRESHOLD, PRESSURE_DROP_THRESHOLD, PRESSURE_HYSTERESIS, PRESSURE_WINDOW_HOURS,
+    QUIET_MINUTES_BEFORE_ALERT, TEMP_HYSTERESIS, TEMP_THRESHOLD, TOPIC,
 )
 from store import (
     db, get_state, log_presence, log_to_db, note_uptime,
@@ -220,7 +222,7 @@ def on_message(client, userdata, msg):
             handle_presence_data(data)
             return
 
-        # ---- Everything else: environmental sensors. PIR fields are ignored. ----
+        # ---- Everything else: environmental sensors. ----
         temp = read_num(data, "temp_c", device)
         hum = read_num(data, "humidity", device)
         uptime = read_int(data, "uptime")
@@ -316,7 +318,7 @@ def on_message(client, userdata, msg):
 # -------------------------
 # MQTT SETUP
 # -------------------------
-def hourly_occupancy_today(days=1):
+def hourly_occupancy(days=1):
     """{'YYYY-MM-DD HH:00': mean(occupied)*100} for PRESENCE_DEVICE since local midnight
     (days - 1) days ago; days=1 is today."""
     with db() as conn:
@@ -334,7 +336,7 @@ def hourly_occupancy_today(days=1):
 
 
 def publish_hourly_occupancy():
-    occ = hourly_occupancy_today()
+    occ = hourly_occupancy()
     now = datetime.now()
     day = now.strftime("%Y-%m-%d")
     hours = []
