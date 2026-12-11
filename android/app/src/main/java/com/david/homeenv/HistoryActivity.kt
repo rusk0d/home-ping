@@ -141,7 +141,7 @@ class HistoryActivity : AppCompatActivity() {
         // the days line up with the server even if the phone is in another timezone.
         val newest = hourly.optJSONObject(0)?.optString("hour")?.let(::parseDate) ?: LocalDate.now()
         val days = (DAYS - 1 downTo 0).map { newest.minusDays(it.toLong()) }
-        val labels = days.map { if (it == newest) "Today" else it.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.US) }
+        val labels = days.map { if (it == newest) getString(R.string.today) else it.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.US) }
         val dayIndex = days.withIndex().associate { (i, day) -> day.toString() to i }
 
         // One slot per hour of the window; null = no data
@@ -173,9 +173,11 @@ class HistoryActivity : AppCompatActivity() {
         b.occupancyChart.setBars(labels, occ) { "%.1fh".format(Locale.US, it) }
         val known = occ.withIndex().filter { it.value != null }
         val busiest = known.filter { it.value!! > 0 }.maxByOrNull { it.value!! }
-        b.occupancySummary.text = if (known.isEmpty()) "No radar data" else buildString {
-            append("≈ %.1f h in %d days".format(Locale.US, known.sumOf { it.value!! }, known.size))
-            if (busiest != null) append(" · busiest ${labels[busiest.index]}")
+        val total = "%.1f".format(Locale.US, known.sumOf { it.value!! })
+        b.occupancySummary.text = when {
+            known.isEmpty() -> getString(R.string.no_radar_data)
+            busiest == null -> getString(R.string.occ_week, total, known.size)
+            else -> getString(R.string.occ_week_busiest, total, known.size, labels[busiest.index])
         }
     }
 
@@ -186,7 +188,7 @@ class HistoryActivity : AppCompatActivity() {
         val days = (MONTH_DAYS - 1 downTo 0).map { newest.minusDays(it.toLong()) }
         val labels = days.mapIndexed { i, day ->
             when {
-                day == newest -> "Today"
+                day == newest -> getString(R.string.today)
                 (days.lastIndex - i) % 7 == 0 -> "${day.month.getDisplayName(TextStyle.SHORT, Locale.US)} ${day.dayOfMonth}"
                 else -> ""
             }
@@ -242,9 +244,11 @@ class HistoryActivity : AppCompatActivity() {
     private fun occupancySummary(hoursPerDay: List<Double?>, name: (Int) -> String) {
         val known = hoursPerDay.withIndex().filter { it.value != null }
         val busiest = known.filter { it.value!! > 0 }.maxByOrNull { it.value!! }
-        b.occupancySummary.text = if (known.isEmpty()) "No radar data" else buildString {
-            append("≈ %.1f h a day on average".format(Locale.US, known.map { it.value!! }.average()))
-            if (busiest != null) append(" · busiest ${name(busiest.index)}")
+        val perDay = "%.1f".format(Locale.US, known.map { it.value!! }.average())
+        b.occupancySummary.text = when {
+            known.isEmpty() -> getString(R.string.no_radar_data)
+            busiest == null -> getString(R.string.occ_per_day, perDay)
+            else -> getString(R.string.occ_per_day_busiest, perDay, name(busiest.index))
         }
     }
 
@@ -271,14 +275,14 @@ class HistoryActivity : AppCompatActivity() {
     ) {
         chart.setLine(labels, slots, fmt)
         val values = slots.filterNotNull()
-        if (values.isEmpty()) { summary.text = "No data"; return }
+        if (values.isEmpty()) { summary.setText(R.string.no_data); return }
         fun f(v: Double) = fmt.format(Locale.US, v) + unit
-        val avg = "avg ${f(values.average())}"
+        val avg = getString(R.string.summary_avg, f(values.average()))
         val peak = maxes?.filterNotNull()?.maxOrNull()
-        if (mins == null && peak != null) { summary.text = "$avg · peak ${f(peak)}"; return }
+        if (mins == null && peak != null) { summary.text = getString(R.string.summary_avg_peak, avg, f(peak)); return }
         val lo = mins?.filterNotNull()?.minOrNull() ?: values.min()
         val hi = peak ?: values.max()
         summary.text = if (f(lo) == f(hi)) avg else
-            "${fmt.format(Locale.US, lo)}–${f(hi)} · $avg"
+            getString(R.string.summary_range_avg, fmt.format(Locale.US, lo), f(hi), avg)
     }
 }

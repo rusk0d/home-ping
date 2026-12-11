@@ -10,6 +10,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.CompoundButton
 import android.widget.TextView
+import androidx.annotation.StringRes
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
@@ -76,9 +77,9 @@ class NotificationSettingsFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             val s = withContext(Dispatchers.IO) { Api.getObject("/api/notification_settings") }
             if (s == null) {
-                b.status.text = "Can't reach the server. Settings can't be changed right now."
+                b.status.setText(R.string.settings_cant_reach)
             } else {
-                b.status.text = "Changes apply right away."
+                b.status.setText(R.string.settings_apply_right_away)
                 show(s)
             }
         }
@@ -127,7 +128,7 @@ class NotificationSettingsFragment : Fragment() {
                 show(updated)
             } else {
                 settings?.let { show(it) }
-                Snackbar.make(b.root, "Couldn't save. Check the connection.", Snackbar.LENGTH_LONG).show()
+                Snackbar.make(b.root, R.string.settings_couldnt_save, Snackbar.LENGTH_LONG).show()
             }
         }
     }
@@ -146,7 +147,7 @@ class NotificationSettingsFragment : Fragment() {
                 showAutoStatus()
             } else {
                 setSwitchSilently(!armed)
-                Snackbar.make(b.root, "Couldn't change occupancy alerts. Check the connection.", Snackbar.LENGTH_LONG).show()
+                Snackbar.make(b.root, R.string.settings_couldnt_change_occupancy, Snackbar.LENGTH_LONG).show()
             }
         }
     }
@@ -157,7 +158,7 @@ class NotificationSettingsFragment : Fragment() {
                 Api.getObject("/api/occupancy_status")?.takeIf { it.has("armed") }?.optBoolean("armed")
             }
             if (armed == null) {
-                b.occupancyStatus.text = "Unknown (offline?)"
+                b.occupancyStatus.setText(R.string.occupancy_unknown)
             } else {
                 setSwitchSilently(armed)
                 showArmed(armed)
@@ -175,12 +176,13 @@ class NotificationSettingsFragment : Fragment() {
 
     private fun showArmed(armed: Boolean) {
         lastArmed = armed
+        val state = getString(if (armed) R.string.occupancy_armed else R.string.occupancy_off)
         val mode = when {
-            !HomeLocation.autoEnabled(requireContext()) -> ""
-            HomeLocation.manualOverride(requireContext()) -> " (manual)"
-            else -> " (auto · location)"
+            !HomeLocation.autoEnabled(requireContext()) -> null
+            HomeLocation.manualOverride(requireContext()) -> R.string.occupancy_mode_manual
+            else -> R.string.occupancy_mode_auto
         }
-        b.occupancyStatus.text = (if (armed) "Armed – push on arrival" else "Off") + mode
+        b.occupancyStatus.text = if (mode == null) state else getString(R.string.occupancy_state_mode, state, getString(mode))
         b.resumeAutoButton.visibility =
             if (HomeLocation.autoEnabled(requireContext()) && HomeLocation.manualOverride(requireContext())) View.VISIBLE else View.GONE
     }
@@ -201,7 +203,7 @@ class NotificationSettingsFragment : Fragment() {
         if (!granted) {
             pendingHome = false
             setAutoSwitchSilently(false)
-            showAutoStatus("Location permission was refused")
+            showAutoStatus(R.string.auto_permission_refused)
         } else if (pendingHome) {
             pendingHome = false
             setHomeHere()
@@ -215,7 +217,7 @@ class NotificationSettingsFragment : Fragment() {
             continueAutoOn()
         } else {
             setAutoSwitchSilently(false)
-            showAutoStatus("Allow location \"All the time\" for the auto-arm")
+            showAutoStatus(R.string.auto_allow_all_the_time)
         }
     }
 
@@ -229,7 +231,7 @@ class NotificationSettingsFragment : Fragment() {
         }
         if (HomeLocation.get(ctx) == null) {
             setAutoSwitchSilently(false)
-            showAutoStatus("Set this place as home first")
+            showAutoStatus(R.string.auto_set_home_first)
             return
         }
         continueAutoOn()
@@ -269,7 +271,7 @@ class NotificationSettingsFragment : Fragment() {
             .getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, CancellationTokenSource().token)
             .addOnSuccessListener { here ->
                 if (here == null) {
-                    showAutoStatus("Couldn't get the location, try again outside")
+                    showAutoStatus(R.string.auto_no_location_outside)
                     return@addOnSuccessListener
                 }
                 HomeLocation.set(ctx, here.latitude, here.longitude)
@@ -277,9 +279,9 @@ class NotificationSettingsFragment : Fragment() {
                     HomeGeofence.register(ctx)
                     HomeGeofence.syncToCurrentLocation(ctx)
                 }
-                showAutoStatus("Home point saved")
+                showAutoStatus(R.string.auto_home_saved)
             }
-            .addOnFailureListener { showAutoStatus("Couldn't get the location, try again") }
+            .addOnFailureListener { showAutoStatus(R.string.auto_no_location) }
     }
 
     private fun setAutoSwitchSilently(on: Boolean) {
@@ -288,15 +290,15 @@ class NotificationSettingsFragment : Fragment() {
         b.autoLocationSwitch.setOnCheckedChangeListener { _, isChecked -> onAutoSwitchChanged(isChecked) }
     }
 
-    private fun showAutoStatus(note: String? = null) {
+    private fun showAutoStatus(@StringRes note: Int? = null) {
         if (!isResumed) return
         val ctx = requireContext()
-        val state = when {
-            HomeLocation.get(ctx) == null -> "No home point set"
-            HomeLocation.autoEnabled(ctx) -> "Home point set · auto on"
-            else -> "Home point set · auto off"
-        }
-        b.autoLocationStatus.text = if (note == null) state else "$state · $note"
-        b.setHomeButton.text = if (HomeLocation.get(ctx) == null) "Set this place as home" else "Update home point"
+        val state = getString(when {
+            HomeLocation.get(ctx) == null -> R.string.auto_no_home
+            HomeLocation.autoEnabled(ctx) -> R.string.auto_home_set_on
+            else -> R.string.auto_home_set_off
+        })
+        b.autoLocationStatus.text = if (note == null) state else getString(R.string.auto_state_note, state, getString(note))
+        b.setHomeButton.setText(if (HomeLocation.get(ctx) == null) R.string.set_this_place_as_home else R.string.update_home_point)
     }
 }

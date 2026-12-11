@@ -20,21 +20,23 @@ object ServerStatus {
 
         json.optJSONObject("backend")?.let { be ->
             val mqtt = be.optBoolean("mqtt_connected")
-            val up = be.optTs("started")?.let { "up ${HomeFormat.uptime(((System.currentTimeMillis() - it.time) / 1000).toInt())}" }
-            lines += Triple("Backend", listOfNotNull(up, if (mqtt) "MQTT connected" else "MQTT disconnected").joinToString(" · "), mqtt)
+            val up = be.optTs("started")?.let { ctx.getString(R.string.server_up, HomeFormat.uptime(((System.currentTimeMillis() - it.time) / 1000).toInt())) }
+            val broker = ctx.getString(if (mqtt) R.string.server_mqtt_connected else R.string.server_mqtt_disconnected)
+            lines += Triple(ctx.getString(R.string.server_backend), listOfNotNull(up, broker).joinToString(" · "), mqtt)
         }
         json.optJSONObject("backup")?.let { bk ->
             val last = bk.optTs("last")
-            val meta = if (last == null) "none yet" else listOfNotNull(
+            val meta = if (last == null) ctx.getString(R.string.server_none_yet) else listOfNotNull(
                 HomeFormat.whenText(last),
-                bk.optNum("size_bytes")?.let { "%.1f MB".format(Locale.US, it / 1_000_000) },
-                "${bk.optInt("count")} kept",
+                bk.optNum("size_bytes")?.let { ctx.getString(R.string.mb, "%.1f".format(Locale.US, it / 1_000_000)) },
+                ctx.getString(R.string.server_backups_kept, bk.optInt("count")),
             ).joinToString(" · ")
-            lines += Triple("Backup", meta, bk.optBoolean("ok"))
+            lines += Triple(ctx.getString(R.string.server_backup), meta, bk.optBoolean("ok"))
         }
         json.optJSONObject("offsite")?.let { off ->
-            val meta = off.optTs("last")?.let { "uploaded ${HomeFormat.whenText(it)}" } ?: "never uploaded"
-            lines += Triple("S3 copy", meta, off.optBoolean("ok"))
+            val meta = off.optTs("last")?.let { ctx.getString(R.string.server_uploaded, HomeFormat.whenText(it)) }
+                ?: ctx.getString(R.string.server_never_uploaded)
+            lines += Triple(ctx.getString(R.string.server_s3_copy), meta, off.optBoolean("ok"))
         }
         // The monthly restore drill (#339/#340): when, which backup, or why it failed
         json.optJSONObject("drill")?.let { dr ->
@@ -42,16 +44,17 @@ object ServerStatus {
             val error = if (dr.isNull("error")) null else dr.optString("error")
             val backup = if (dr.isNull("backup")) null else dr.optString("backup").substringAfterLast('/')
             val meta = when {
-                last == null -> "never ran"
+                last == null -> ctx.getString(R.string.server_never_ran)
                 error != null -> "${HomeFormat.whenText(last)} · $error"
-                else -> listOfNotNull(HomeFormat.whenText(last), backup?.let { "$it restored" }).joinToString(" · ")
+                else -> listOfNotNull(HomeFormat.whenText(last), backup?.let { ctx.getString(R.string.server_restored, it) }).joinToString(" · ")
             }
-            lines += Triple("Restore drill", meta, dr.optBoolean("ok"))
+            lines += Triple(ctx.getString(R.string.server_restore_drill), meta, dr.optBoolean("ok"))
         }
         json.optJSONObject("disk")?.let { disk ->
             val mb = disk.optInt("free_mb")
-            val free = if (mb >= 1024) "%.1f GB free".format(Locale.US, mb / 1024.0) else "$mb MB free"
-            lines += Triple("Disk", free, disk.optBoolean("ok"))
+            val free = if (mb >= 1024) ctx.getString(R.string.server_gb_free, "%.1f".format(Locale.US, mb / 1024.0))
+                else ctx.getString(R.string.server_mb_free, mb)
+            lines += Triple(ctx.getString(R.string.server_disk), free, disk.optBoolean("ok"))
         }
         json.optJSONArray("certs")?.let { certs ->
             for (i in 0 until certs.length()) {
@@ -62,12 +65,12 @@ object ServerStatus {
                     error != null -> error
                     expires != null -> {
                         val days = (expires.time - System.currentTimeMillis()) / 86_400_000
-                        "until ${SimpleDateFormat("yyyy-MM-dd", Locale.US).format(expires)} ($days d)"
+                        ctx.getString(R.string.server_cert_until, SimpleDateFormat("yyyy-MM-dd", Locale.US).format(expires), days)
                     }
-                    else -> "not checked yet"
+                    else -> ctx.getString(R.string.server_not_checked)
                 }
                 val ok = if (c.isNull("ok")) null else c.optBoolean("ok")
-                lines += Triple("Certificate", "${c.optString("target")} · $detail", ok)
+                lines += Triple(ctx.getString(R.string.server_certificate), "${c.optString("target")} · $detail", ok)
             }
         }
 
