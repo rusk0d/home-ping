@@ -1,12 +1,24 @@
 """Shared by the backend tests (#124)."""
+import inspect
 from pathlib import Path
 
 BACKEND = Path(__file__).resolve().parent.parent   # backend/
 
 
+# Failed checks of the running test (#518); None outside a test, where check() raises at once
+_failures = None
+
+
 def check(label, cond):
-    """One named check: fails the test with [label] as the message."""
-    assert cond, label
+    """One named check. A failed one is recorded with its line and the test goes on; at the end
+    the test fails with every failed check listed (conftest.soft_checks), so the first failure
+    doesn't hide the others (#518)."""
+    if cond:
+        return
+    if _failures is None:
+        raise AssertionError(label)
+    caller = inspect.stack()[1]
+    _failures.append(f"{label}  ({Path(caller.filename).name}:{caller.lineno})")
 
 
 def quiet_now(on=True):
