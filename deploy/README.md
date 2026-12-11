@@ -28,6 +28,9 @@ deploy/provision.sh --domain <domain> --check   # what would change; changes not
 deploy/provision.sh --domain <domain>
 ```
 
+The CSP in the headers snippet names the host the web page's MQTT connection goes to;
+`--broker-host` sets it, `www.<domain>` by default.
+
 Running it again changes only what differs. It backs up each file to
 `/root/provision-backup-<time>/` before replacing it, checks nginx and fail2ban before
 reloading them, and puts the old files back if a check fails. It never overwrites the nginx
