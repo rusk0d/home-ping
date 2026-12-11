@@ -50,7 +50,9 @@ accounts, secrets or the certificate. It finishes with a list of what is left to
    `/etc/mosquitto/passwd-nodes` with the `sensor` account only. Owner `mosquitto` for all
    three files; mode 600 for the password files, 640 for the ACL. Install the certbot hook and run it once by hand with
    `RENEWED_LINEAGE=/etc/letsencrypt/live/<domain>` so `/etc/mosquitto/certs/` exists.
-5. Backend: README "Production setup", then `backend/deploy.sh` from then on.
+5. Backend: README "Production setup", then the deploy helper
+   (`sudo bash deploy/install-iot-deploy.sh <deploy user>`, README "Updating the server"),
+   then `backend/deploy.sh` from then on.
 6. fail2ban: the two files from `backend/fail2ban/`, then `systemctl restart fail2ban`.
 7. Web page: copy `web/` to the site's root and create `config.js` from `config.example.js`.
 8. Restore the data: `backend/backup_db.py` and the restore drill (README "Backups").

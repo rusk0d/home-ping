@@ -11,9 +11,14 @@
 # .env, the Firebase JSON, data.db or backups. The systemd units, fail2ban and nginx files are copied
 # to /opt/iot too, but installing them stays manual: the script only says when the installed
 # ones differ. Files only on the server are listed, not deleted.
+#
+# Every step on the server goes through /usr/local/sbin/iot-deploy (deploy/iot-deploy) with
+# sudo -n (#522), so the login doesn't need to be root: install the helper once with
+# deploy/install-iot-deploy.sh (deploy/README.md). A root login works the same way.
 set -euo pipefail
 
 APP=/opt/iot
+HELPER=/usr/local/sbin/iot-deploy
 cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
 
 mode=ask
@@ -71,14 +76,12 @@ for f in "${files[@]}"; do
   inst=$(installed_path "$f")
   if [ -n "$inst" ]; then targets+=("$inst"); fi
 done
-remote=$(ssh "$host" "bash -s -- $APP ${targets[*]}" <<'EOF'
-app=$1; shift
-for p in "$@"; do
-  if [ -f "$p" ]; then echo "$(tr -d '\r' < "$p" | sha256sum | cut -c1-64) $p"; else echo "missing $p"; fi
-done
-cd "$app" && ls -1 ./*.py tools/*.py 2>/dev/null | sed 's|^\./||; s|^|server-file |'
-EOF
-)
+targets+=("$HELPER")
+if ! remote=$(ssh "$host" "sudo -n $HELPER sums ${targets[*]}"); then
+  echo "The deploy helper didn't run on the server. Install it once (as root):" >&2
+  echo "  sudo bash deploy/install-iot-deploy.sh <deploy user>   (deploy/README.md)" >&2
+  exit 1
+fi
 remote_sum() { awk -v p="$1" '$2 == p { print $1 }' <<< "$remote"; }
 
 changed=()
@@ -91,6 +94,8 @@ for f in "${files[@]}"; do
     install_hints+=("$f -> $inst")
   fi
 done
+helper_sum=$(git show "HEAD:deploy/iot-deploy" | tr -d '\r' | sha256sum | cut -c1-64)
+[ "$(remote_sum "$HELPER")" = "$helper_sum" ] || install_hints+=("deploy/iot-deploy -> $HELPER")
 mapfile -t extra < <(awk '$1 == "server-file" { print $2 }' <<< "$remote" \
   | while read -r f; do printf '%s\n' "${files[@]}" | grep -qxF "$f" || echo "$f"; done)
 
@@ -130,35 +135,22 @@ for f in "${changed[@]}"; do
 done
 
 # Copy: git archive of HEAD with LF endings and 644/755 modes (its default umask 002 would make
-# them group-writable; tar as root keeps the archive's modes), unpacked as root, owned by iot
+# them group-writable); the helper unpacks them as iot
 paths=("${changed[@]/#/backend/}")
 git -c core.autocrlf=false -c core.eol=lf -c tar.umask=022 archive --format=tar HEAD -- "${paths[@]}" \
-  | ssh "$host" "tar -x --no-same-owner --strip-components=1 -C $APP -f - && cd $APP && chown iot:iot ${changed[*]}"
+  | ssh "$host" "sudo -n $HELPER unpack ${changed[*]}"
 echo "Copied ${#changed[@]} file(s)."
 
 if [ "$pip" = yes ]; then
   # Every package, also the indirect ones, at the version and hash CI tested (#480)
   echo "requirements.lock changed: pip install..."
-  ssh "$host" "cd $APP && sudo -u iot venv/bin/pip install -q --require-hashes -r requirements.lock"
+  ssh "$host" "sudo -n $HELPER pip"
 fi
 
 if [ "$restart" = yes ]; then
   echo "Restarting iot-backend..."
-  ssh "$host" 'bash -s' <<'EOF'
-since=$(date '+%Y-%m-%d %H:%M:%S')
-systemctl restart iot-backend
-for _ in $(seq 30); do
-  sleep 1
-  if curl -s 127.0.0.1:5000/api/health | grep -q '"ok": *true'; then
-    echo "iot-backend is up, /api/health ok"
-    exit 0
-  fi
-done
-echo "iot-backend not healthy after 30 s; warnings since the restart:" >&2
-journalctl -u iot-backend --since "$since" -p warning --no-pager | tail -20 >&2
-exit 1
-EOF
+  ssh "$host" "sudo -n $HELPER restart"
 else
   echo "No backend module changed: no restart."
 fi
-for h in "${install_hints[@]}"; do echo "Install by hand (then systemctl daemon-reload / fail2ban reload / nginx -t and reload): $h"; done
+for h in "${install_hints[@]}"; do echo "Install by hand (then systemctl daemon-reload / fail2ban reload / nginx -t and reload; the helper with deploy/install-iot-deploy.sh): $h"; done

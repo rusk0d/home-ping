@@ -216,12 +216,26 @@ backend/deploy.sh           # list the differences, ask, deploy
 ```
 
 It only deploys a clean `main` that matches `origin/main`, and copies what git has (LF line
-endings), not the working copy. It copies the backend files that differ, then `chown iot:iot`.
+endings), not the working copy. It copies the backend files that differ, unpacked as `iot`.
 It runs `pip install --require-hashes -r requirements.lock` when that file changed, and restarts `iot-backend`
 when a module it loads changed, then waits for `/api/health`. `.env`, the Firebase JSON,
 `data.db` and the backups are never touched. The systemd units and fail2ban files are only
 compared with the installed ones, and installing them stays manual. `.py` files that exist
 only on the server are listed, not deleted.
+
+The login doesn't need to be root (#522). Every step on the server goes through one helper,
+`/usr/local/sbin/iot-deploy` (`deploy/iot-deploy`), run with `sudo -n`. A sudoers entry lets the
+deploy user run that helper, and only it, without a password. The helper checks each path and
+file name it gets, never touches `.env`, keys, the database or the backups, and unpacks as
+`iot`. Install it once, as root, from a copy of `deploy/` on the server:
+
+```
+sudo bash deploy/install-iot-deploy.sh <deploy user>
+```
+
+It shows the current state, asks, backs up what it replaces, checks the sudoers entry with
+`visudo -c`, and ends by running the helper as that user. `deploy.sh --check` reports when the
+installed helper differs from the repo copy; run the installer again to update it.
 
 ### Python packages
 
