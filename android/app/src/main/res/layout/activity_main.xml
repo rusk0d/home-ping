@@ -26,7 +26,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Home Ping"
+                android:text="@string/home_ping"
                 android:textSize="26sp"
                 android:textStyle="bold"
                 android:letterSpacing="-0.02"
@@ -35,7 +35,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Sensors at home"
+                android:text="@string/sensors_at_home"
                 android:textSize="13sp"
                 android:textColor="@color/muted"/>
         </LinearLayout>
@@ -50,7 +50,7 @@
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Devices"
+                android:contentDescription="@string/devices"
                 android:src="@drawable/ic_devices"
                 app:tint="@color/muted" />
 
@@ -63,7 +63,7 @@
                 android:layout_marginEnd="9dp"
                 android:background="@drawable/dot"
                 android:backgroundTint="@color/bad"
-                android:contentDescription="A device needs a look"
+                android:contentDescription="@string/a_device_needs_a_look"
                 android:visibility="gone" />
         </FrameLayout>
 
@@ -73,7 +73,7 @@
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Notification settings"
+            android:contentDescription="@string/notification_settings"
             android:src="@drawable/ic_notifications"
             app:tint="@color/muted" />
     </LinearLayout>

@@ -45,7 +45,7 @@
                 android:gravity="center_vertical"
                 android:letterSpacing="0.08"
                 android:maxLines="1"
-                android:text="TEMP"
+                android:text="@string/temp"
                 android:textColor="@color/muted"
                 android:textSize="10sp" />
 
@@ -61,7 +61,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:maxLines="1"
-                    android:text="--"
+                    android:text="@string/placeholder_dash"
                     android:textColor="@color/text"
                     android:textSize="22sp"
                     android:textStyle="bold" />
@@ -70,7 +70,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="2dp"
                     android:maxLines="1"
-                    android:text="°C"
+                    android:text="@string/c"
                     android:textColor="@color/muted"
                     android:textSize="11sp" />
             </LinearLayout>
@@ -80,7 +80,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
-                android:text=" "
+                android:text="@string/placeholder_space"
                 android:textColor="@color/muted"
                 android:textSize="11sp"
                 android:textStyle="bold" />
@@ -110,7 +110,7 @@
                 android:gravity="center_vertical"
                 android:letterSpacing="0.08"
                 android:maxLines="1"
-                android:text="HUMIDITY"
+                android:text="@string/humidity_2"
                 android:textColor="@color/muted"
                 android:textSize="10sp" />
 
@@ -126,7 +126,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:maxLines="1"
-                    android:text="--"
+                    android:text="@string/placeholder_dash"
                     android:textColor="@color/text"
                     android:textSize="22sp"
                     android:textStyle="bold" />
@@ -135,7 +135,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="2dp"
                     android:maxLines="1"
-                    android:text="%"
+                    android:text="@string/pct"
                     android:textColor="@color/muted"
                     android:textSize="11sp" />
             </LinearLayout>
@@ -145,7 +145,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
-                android:text=" "
+                android:text="@string/placeholder_space"
                 android:textColor="@color/muted"
                 android:textSize="11sp"
                 android:textStyle="bold" />
@@ -175,7 +175,7 @@
                 android:gravity="center_vertical"
                 android:letterSpacing="0.08"
                 android:maxLines="1"
-                android:text="OCCUPIED"
+                android:text="@string/occupied"
                 android:textColor="@color/muted"
                 android:textSize="10sp" />
 
@@ -191,7 +191,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:maxLines="1"
-                    android:text="--"
+                    android:text="@string/placeholder_dash"
                     android:textColor="@color/text"
                     android:textSize="22sp"
                     android:textStyle="bold" />
@@ -202,7 +202,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
-                android:text=" "
+                android:text="@string/placeholder_space"
                 android:textColor="@color/muted"
                 android:textSize="11sp"
                 android:textStyle="bold" />
@@ -239,7 +239,7 @@
             android:gravity="center_vertical"
             android:letterSpacing="0.08"
             android:maxLines="1"
-            android:text="CO₂"
+            android:text="@string/co2"
             android:textColor="@color/muted"
             android:textSize="10sp" />
 
@@ -249,7 +249,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:maxLines="1"
-            android:text="--"
+            android:text="@string/placeholder_dash"
             android:textColor="@color/text"
             android:textSize="14sp"
             android:textStyle="bold" />
@@ -259,7 +259,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="2dp"
             android:maxLines="1"
-            android:text="ppm"
+            android:text="@string/ppm"
             android:textColor="@color/muted"
             android:textSize="11sp" />
 
@@ -271,7 +271,7 @@
             android:layout_marginStart="8dp"
             android:gravity="end"
             android:maxLines="1"
-            android:text=" "
+            android:text="@string/placeholder_space"
             android:textColor="@color/muted"
             android:textSize="11sp"
             android:textStyle="bold" />
@@ -313,7 +313,7 @@
             android:layout_weight="1"
             android:maxLines="1"
             android:ellipsize="end"
-            android:text="waiting…"
+            android:text="@string/waiting"
             android:textColor="@color/muted"
             android:textSize="13sp" />
 
@@ -333,7 +333,7 @@
             android:layout_height="32dp"
             android:layout_marginStart="4dp"
             android:layout_marginEnd="-6dp"
-            android:contentDescription="Refresh"
+            android:contentDescription="@string/refresh"
             android:padding="6dp"
             android:src="@drawable/ic_refresh"
             android:tint="@color/muted" />

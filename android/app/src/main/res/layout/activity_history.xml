@@ -23,7 +23,7 @@
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Back"
+            android:contentDescription="@string/back"
             android:src="@drawable/ic_back"
             app:tint="@color/text" />
 
@@ -36,7 +36,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="History"
+                android:text="@string/history"
                 android:textSize="26sp"
                 android:textStyle="bold"
                 android:letterSpacing="-0.02"
@@ -46,7 +46,7 @@
                 android:id="@+id/subtitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Last 7 days, hourly averages"
+                android:text="@string/last_7_days_hourly_averages"
                 android:textSize="13sp"
                 android:textColor="@color/muted"/>
         </LinearLayout>
@@ -64,17 +64,17 @@
         <TextView
             android:id="@+id/range_week"
             style="@style/HistoryRange"
-            android:text="7 days" />
+            android:text="@string/t_7_days" />
 
         <TextView
             android:id="@+id/range_month"
             style="@style/HistoryRange"
-            android:text="30 days" />
+            android:text="@string/t_30_days" />
 
         <TextView
             android:id="@+id/range_year"
             style="@style/HistoryRange"
-            android:text="12 months" />
+            android:text="@string/t_12_months" />
     </LinearLayout>
 
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
@@ -102,7 +102,7 @@
                     android:id="@+id/error"
                     style="@style/HomeFoot"
                     android:layout_marginBottom="12dp"
-                    android:text="Can't reach the server"
+                    android:text="@string/can_t_reach_the_server"
                     android:textColor="@color/poor"
                     android:textSize="13sp"
                     android:visibility="gone" />
@@ -117,13 +117,13 @@
                     style="@style/HomeLabel"
                     android:drawableStart="@drawable/ic_metric_temp"
                     android:drawableTint="@color/accent_temp"
-                    android:text="Temperature" />
+                    android:text="@string/temperature" />
 
                 <TextView
                     android:id="@+id/temp_summary"
                     style="@style/HomeFoot"
                     android:layout_marginTop="4dp"
-                    android:text="--" />
+                    android:text="@string/placeholder_dash" />
 
                 <com.david.homeenv.ui.HistoryChartView
                     android:id="@+id/temp_chart"
@@ -143,13 +143,13 @@
                     style="@style/HomeLabel"
                     android:drawableStart="@drawable/ic_metric_hum"
                     android:drawableTint="@color/accent_hum"
-                    android:text="Humidity" />
+                    android:text="@string/humidity" />
 
                 <TextView
                     android:id="@+id/humidity_summary"
                     style="@style/HomeFoot"
                     android:layout_marginTop="4dp"
-                    android:text="--" />
+                    android:text="@string/placeholder_dash" />
 
                 <com.david.homeenv.ui.HistoryChartView
                     android:id="@+id/humidity_chart"
@@ -169,13 +169,13 @@
                     style="@style/HomeLabel"
                     android:drawableStart="@drawable/ic_metric_co2"
                     android:drawableTint="@color/accent_co2"
-                    android:text="CO₂" />
+                    android:text="@string/co2" />
 
                 <TextView
                     android:id="@+id/co2_summary"
                     style="@style/HomeFoot"
                     android:layout_marginTop="4dp"
-                    android:text="--" />
+                    android:text="@string/placeholder_dash" />
 
                 <com.david.homeenv.ui.HistoryChartView
                     android:id="@+id/co2_chart"
@@ -195,13 +195,13 @@
                     style="@style/HomeLabel"
                     android:drawableStart="@drawable/ic_metric_pres"
                     android:drawableTint="@color/accent_pres"
-                    android:text="Pressure" />
+                    android:text="@string/pressure" />
 
                 <TextView
                     android:id="@+id/pressure_summary"
                     style="@style/HomeFoot"
                     android:layout_marginTop="4dp"
-                    android:text="--" />
+                    android:text="@string/placeholder_dash" />
 
                 <com.david.homeenv.ui.HistoryChartView
                     android:id="@+id/pressure_chart"
@@ -221,13 +221,13 @@
                     style="@style/HomeLabel"
                     android:drawableStart="@drawable/ic_metric_person"
                     android:drawableTint="@color/good"
-                    android:text="Occupied time per day" />
+                    android:text="@string/occupied_time_per_day" />
 
                 <TextView
                     android:id="@+id/occupancy_summary"
                     style="@style/HomeFoot"
                     android:layout_marginTop="4dp"
-                    android:text="--" />
+                    android:text="@string/placeholder_dash" />
 
                 <com.david.homeenv.ui.HistoryChartView
                     android:id="@+id/occupancy_chart"
@@ -248,13 +248,13 @@
                     style="@style/HomeLabel"
                     android:drawableStart="@drawable/ic_metric_temp"
                     android:drawableTint="@color/accent_temp"
-                    android:text="Fridge" />
+                    android:text="@string/fridge" />
 
                 <TextView
                     android:id="@+id/fridge_summary"
                     style="@style/HomeFoot"
                     android:layout_marginTop="4dp"
-                    android:text="--" />
+                    android:text="@string/placeholder_dash" />
 
                 <com.david.homeenv.ui.HistoryChartView
                     android:id="@+id/fridge_chart"

@@ -23,7 +23,7 @@
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Back"
+            android:contentDescription="@string/back"
             android:src="@drawable/ic_back"
             app:tint="@color/text" />
 
@@ -36,7 +36,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Devices"
+                android:text="@string/devices"
                 android:textSize="26sp"
                 android:textStyle="bold"
                 android:letterSpacing="-0.02"
@@ -45,7 +45,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="What each node reports about itself"
+                android:text="@string/what_each_node_reports_about"
                 android:textSize="13sp"
                 android:textColor="@color/muted" />
         </LinearLayout>
@@ -76,7 +76,7 @@
                     android:id="@+id/status"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Loading…"
+                    android:text="@string/loading"
                     android:textColor="@color/muted"
                     android:textSize="13sp"
                     android:layout_marginBottom="12dp" />
