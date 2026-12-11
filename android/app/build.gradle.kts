@@ -97,5 +97,5 @@ dependencies {
     // JVM unit tests (#503). org.json: android.jar only has stubs of it, which throw in a
     // JVM test; the real library stands in for the parsing code under test.
     testImplementation("junit:junit:4.13.2")
-    testImplementation("org.json:json:20250517")
+    testImplementation("org.json:json:20260814")
 }
