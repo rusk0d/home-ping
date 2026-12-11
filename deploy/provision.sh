@@ -5,6 +5,9 @@
 #   deploy/provision.sh --domain example.com --check   # show what would change, change nothing
 #   deploy/provision.sh --domain example.com           # do it
 #
+# --broker-host HOST: the host the web page's MQTT connection goes to (MQTT_CONFIG.url in
+# web/config.js), for the CSP in the headers snippet; default www.<domain>.
+#
 # Safe to run again: a file that is already the same is left alone, one that differs is
 # backed up to /root/provision-backup-<time>/ first. nginx and fail2ban are validated before
 # they are reloaded, and the backed-up files are put back if the check fails.
@@ -24,17 +27,21 @@ set -euo pipefail
 
 usage() { sed -n '2,6p' "$0"; exit 2; }
 
-DOMAIN="" CHECK=0 ROOT=""
+DOMAIN="" BROKER="" CHECK=0 ROOT=""
 while [ $# -gt 0 ]; do
     case "$1" in
         --domain) DOMAIN="${2:-}"; shift 2 ;;
+        --broker-host) BROKER="${2:-}"; shift 2 ;;
         --check) CHECK=1; shift ;;
         --root) ROOT="${2:-}"; shift 2 ;;
         *) usage ;;
     esac
 done
 [ -n "$DOMAIN" ] || usage
-case "$DOMAIN" in *[!a-z0-9.-]*|.*|*.) echo "not a host name: $DOMAIN" >&2; exit 2 ;; esac
+BROKER="${BROKER:-www.$DOMAIN}"
+for h in "$DOMAIN" "$BROKER"; do
+    case "$h" in *[!a-z0-9.-]*|.*|*.) echo "not a host name: $h" >&2; exit 2 ;; esac
+done
 if [ -z "$ROOT" ] && [ "$(id -u)" -ne 0 ]; then echo "run as root" >&2; exit 1; fi
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
@@ -45,11 +52,17 @@ real() { [ -z "$ROOT" ]; }                       # on a real server, not a --roo
 say() { printf '%s\n' "$*"; }
 step() { printf '\n== %s\n' "$*"; }
 
-# install_file SRC DEST MODE OWNER [missing-only]: SRC with example.org replaced by the domain
+# install_file SRC DEST MODE OWNER [missing-only]: SRC with the placeholders filled in
+# (example.org: the domain; BROKER_HOST: the broker host). A file that still has one left
+# after that is never installed (#511): nginx -t wouldn't notice a CSP for wss://BROKER_HOST.
 install_file() {
     local src="$1" dest="$ROOT$2" mode="$3" owner="$4" only_missing="${5:-}" tmp
     tmp="$(mktemp)"
-    sed "s/example\.org/$DOMAIN/g" "$src" > "$tmp"
+    sed -e "s/example\.org/$DOMAIN/g" -e "s/BROKER_HOST/$BROKER/g" "$src" > "$tmp"
+    if grep -qE 'example\.org|BROKER_HOST' "$tmp"; then
+        echo "placeholder left in $2 after filling in; not installing anything more" >&2
+        rm -f "$tmp"; exit 1
+    fi
     if [ -e "$dest" ] && cmp -s "$tmp" "$dest"; then
         say "  same     $2"; rm -f "$tmp"; return 0
     fi
