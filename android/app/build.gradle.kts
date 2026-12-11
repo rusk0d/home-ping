@@ -8,6 +8,15 @@ val localProps = Properties().apply {
     val f = rootProject.file("local.properties")
     if (f.exists()) f.inputStream().use { load(it) }
 }
+// versionCode = the number of commits on HEAD (#499), so a newer build always has a higher code
+// and the installed build can be told from the version. 1 without git; a shallow CI checkout
+// also gives a low number, which is fine because CI builds are never installed.
+val commitCount: Int = runCatching {
+    providers.exec {
+        commandLine("git", "rev-list", "--count", "HEAD")
+        isIgnoreExitValue = true
+    }.standardOutput.asText.get().trim().toInt()
+}.getOrDefault(1)
 android {
     namespace = "com.david.homeenv"
     compileSdk = 37   // needed by the current AndroidX libraries and OkHttp; targetSdk stays (#125, #60)
@@ -16,8 +25,8 @@ android {
         applicationId = "com.david.homeenv"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = commitCount
+        versionName = "1.0.$commitCount"
 
         buildConfigField("String", "API_USER", "\"${localProps.getProperty("API_USER", "")}\"")
         buildConfigField("String", "API_PASS", "\"${localProps.getProperty("API_PASS", "")}\"")
