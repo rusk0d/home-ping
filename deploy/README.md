@@ -17,6 +17,23 @@ server, change it here in the same PR.
 | `../backend/systemd/*` | `/etc/systemd/system/` | backend, backup and restore-drill units |
 | `../backend/fail2ban/*` | `/etc/fail2ban/filter.d/`, `jail.d/` | bans after wrong API logins |
 
+## provision.sh
+
+`provision.sh` does steps 1–4 and 6 below from these files: packages, firewall, the nginx and
+Mosquitto files, the certificate hook, the systemd units and fail2ban. Run it as root on the
+server from a copy of the repo:
+
+```
+deploy/provision.sh --domain <domain> --check   # what would change; changes nothing
+deploy/provision.sh --domain <domain>
+```
+
+Running it again changes only what differs. It backs up each file to
+`/root/provision-backup-<time>/` before replacing it, checks nginx and fail2ban before
+reloading them, and puts the old files back if a check fails. It never overwrites the nginx
+site (certbot has added its TLS lines there) or `/etc/mosquitto/acl`, and it never creates
+accounts, secrets or the certificate. It finishes with a list of what is left to do by hand.
+
 ## Rebuilding the server, in order
 
 1. Packages: `apt install nginx mosquitto mosquitto-clients fail2ban python3-venv sqlite3`, and
