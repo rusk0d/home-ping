@@ -105,3 +105,31 @@ def test_issue66_paho_v2_and_logging(env):
         payload=json.dumps({"device": "d1", "presence": True, "moving": True, "signal": 50, "distance": 100}).encode()))
     check("received/presence lines are DEBUG", records and all(l == "DEBUG" for l, n, m in records if "received" in m or m.startswith("presence")))
     check("no INFO+ per message", not [r for r in records if r[0] != "DEBUG" and ("received" in r[2] or r[2].startswith("presence"))])
+
+
+# ---- test_issue516_env_broker_pushes_off ----
+# #516: the broker host/port come from .env; PUSHES=off runs without Firebase, pushes are
+# only logged and count as sent. Without it a start still initialises Firebase (opt-in).
+
+def test_issue516_pushes_off_and_broker_from_env(env):
+    import os, sys
+    os.environ.update(PUSHES="off", MQTT_HOST="broker.example", MQTT_PORT="1884")
+    import server, state, alerts
+    fa = sys.modules["firebase_admin"]
+    server.start()
+    check("PUSHES=off: no Firebase at start", not fa.initialize_app.called)
+    check("broker from .env", state.mqttc.connect_async.call_args.args == ("broker.example", 1884))
+    check("PUSHES=off: a push counts as sent", alerts.send_push("t", "b") is True)
+    check("PUSHES=off: nothing goes to FCM", not alerts.messaging.send.called)
+    check("PUSHES=off: alert() records it as sent", alerts.alert("dev", "TEST", "d", "t", "b", {}) == "sent")
+
+
+def test_issue516_defaults(env):
+    import sys
+    import config, server, state
+    fa = sys.modules["firebase_admin"]
+    fa.get_app.side_effect = ValueError("no app")
+    check("defaults: pushes on", config.PUSHES_OFF is False)
+    server.start()
+    check("defaults: Firebase initialised (a missing key still fails at start)", fa.initialize_app.call_count == 1)
+    check("defaults: localhost:1883", state.mqttc.connect_async.call_args.args == ("localhost", 1883))
