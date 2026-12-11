@@ -66,18 +66,17 @@ class NotificationHistoryFragment : Fragment() {
             b.list.removeAllViews()
             val data = result.json
             if (data == null) {
-                b.status.text = "Can't reach the server: ${result.error}"
+                b.status.text = getString(R.string.history_cant_reach, result.error)
                 return@launch
             }
 
             val events = data.optJSONArray("events") ?: JSONArray()
             if (events.length() == 0) {
-                b.status.text = if (muted) "No notifications sent or muted yet" else "No notifications sent yet"
+                b.status.setText(if (muted) R.string.history_none_muted else R.string.history_none)
                 return@launch
             }
 
-            b.status.text = if (muted) "The last ${events.length()} alerts, sent to every phone or muted · tap to open"
-                else "The last ${events.length()} pushes, to every phone · tap to open"
+            b.status.text = getString(if (muted) R.string.history_last_muted else R.string.history_last, events.length())
             for (i in 0 until events.length()) {
                 events.optJSONObject(i)?.let { b.list.addView(eventRow(it)) }
             }
@@ -109,7 +108,7 @@ class NotificationHistoryFragment : Fragment() {
         }
 
         row.addView(TextView(ctx).apply {
-            text = "$type${if (device.isNotEmpty()) " · $device" else ""}"
+            text = if (device.isNotEmpty()) getString(R.string.type_device, type, device) else type
             setTextColor(Levels.color(ctx, R.color.text))
             textSize = 14f
             paint.isFakeBoldText = true
@@ -119,7 +118,7 @@ class NotificationHistoryFragment : Fragment() {
             SimpleDateFormat("MMM d, HH:mm:ss", Locale.US).format(it)
         } ?: event.optString("ts")
         row.addView(TextView(ctx).apply {
-            text = if (muted) "$timestamp · muted (${why ?: "?"})" else timestamp
+            text = if (muted) getString(R.string.history_muted_row, timestamp, why ?: "?") else timestamp
             setTextColor(Levels.color(ctx, if (muted) R.color.ok else R.color.muted))
             textSize = 12f
             setPadding(0, (4 * d).toInt(), 0, 0)

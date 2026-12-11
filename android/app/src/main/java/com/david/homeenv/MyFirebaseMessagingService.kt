@@ -27,16 +27,16 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         fun createChannels(context: Context) {
             val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             manager.createNotificationChannel(
-                NotificationChannel(CHANNEL_SENSORS, "Sensor alerts", NotificationManager.IMPORTANCE_HIGH)
+                NotificationChannel(CHANNEL_SENSORS, context.getString(R.string.channel_sensor_alerts), NotificationManager.IMPORTANCE_HIGH)
             )
             manager.createNotificationChannel(
-                NotificationChannel(CHANNEL_OCCUPANCY, "Occupancy alerts", NotificationManager.IMPORTANCE_HIGH)
+                NotificationChannel(CHANNEL_OCCUPANCY, context.getString(R.string.channel_occupancy_alerts), NotificationManager.IMPORTANCE_HIGH)
             )
             manager.createNotificationChannel(
-                NotificationChannel(CHANNEL_AIR, "Air quality", NotificationManager.IMPORTANCE_LOW)
+                NotificationChannel(CHANNEL_AIR, context.getString(R.string.air_quality), NotificationManager.IMPORTANCE_LOW)
             )
             manager.createNotificationChannel(
-                NotificationChannel(CHANNEL_WEEKLY, "Weekly summary", NotificationManager.IMPORTANCE_LOW)
+                NotificationChannel(CHANNEL_WEEKLY, context.getString(R.string.weekly_summary), NotificationManager.IMPORTANCE_LOW)
             )
         }
     }

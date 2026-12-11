@@ -27,11 +27,11 @@ class NotificationSettingsActivity : AppCompatActivity() {
 
         // Connect TabLayout to ViewPager2
         TabLayoutMediator(b.tabLayout, b.viewPager) { tab, position ->
-            tab.text = when (position) {
-                0 -> "Settings"
-                1 -> "History"
-                else -> "Unknown"
-            }
+            tab.setText(when (position) {
+                0 -> R.string.tab_settings
+                1 -> R.string.history
+                else -> R.string.tab_unknown
+            })
         }.attach()
     }
 }

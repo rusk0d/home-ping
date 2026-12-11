@@ -79,11 +79,10 @@ class DevicesActivity : AppCompatActivity() {
         last = Triple(devices, restarts, server)
         b.cards.removeAllViews()
         if (devices == null) {
-            b.status.text = "Can't reach the server"
+            b.status.setText(R.string.can_t_reach_the_server)
             return
         }
-        b.status.text = if (devices.length() == 0) "No nodes have reported yet"
-            else "Values the nodes sent in the last few minutes; pull down to refresh"
+        b.status.setText(if (devices.length() == 0) R.string.devices_none_yet else R.string.devices_status)
         val issues = DeviceIssues.list(devices, restarts, server)
         val shown = DeviceIssues.visible(this, issues, complete = restarts != null && server != null)
         val ignored = issues.size - shown.size
@@ -96,7 +95,7 @@ class DevicesActivity : AppCompatActivity() {
             b.cards.addView(card(d, restarts?.optJSONObject(d.optString("device")), ignoredKeys))
         }
         server?.let {
-            b.cards.addView(heading("Server"))
+            b.cards.addView(heading(getString(R.string.devices_server)))
             b.cards.addView(newCard().also { card -> ServerStatus.fill(card, it) })
         }
     }
@@ -108,7 +107,7 @@ class DevicesActivity : AppCompatActivity() {
     private fun issuesCard(issues: List<DeviceIssues.Issue>, ignored: Int): AccentCard = newCard().apply {
         accentColor = Levels.color(context, R.color.bad)
         addView(TextView(context).apply {
-            text = if (issues.size == 1) "1 thing needs a look" else "${issues.size} things need a look"
+            text = if (issues.size == 1) getString(R.string.issues_one) else getString(R.string.issues_many, issues.size)
             setTextColor(Levels.color(context, R.color.bad))
             textSize = 15f
             setTypeface(typeface, android.graphics.Typeface.BOLD)
@@ -120,25 +119,24 @@ class DevicesActivity : AppCompatActivity() {
                 setOnClickListener { confirmIgnore(issue) }
             })
         }
-        addView(foot("Tap one to ignore it until it changes, e.g. restarts after flashing"))
+        addView(foot(getString(R.string.issues_tap_to_ignore)))
         if (ignored > 0) addView(ignoredLine(ignored))
     }
 
     private fun confirmIgnore(issue: DeviceIssues.Issue) {
         AlertDialog.Builder(this)
-            .setTitle("Ignore this?")
-            .setMessage("${issue.text}\n\nIt's hidden here and from the red dot until it changes " +
-                "(e.g. another restart). Once it's been gone for a day, it counts again next time.")
-            .setPositiveButton("Ignore") { _, _ ->
+            .setTitle(R.string.ignore_title)
+            .setMessage(getString(R.string.ignore_message, issue.text))
+            .setPositiveButton(R.string.ignore) { _, _ ->
                 DeviceIssues.ignore(this, issue)
                 rerender()
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(R.string.cancel, null)
             .show()
     }
 
     /** "2 ignored · show": brings the ignored issues back. */
-    private fun ignoredLine(count: Int): TextView = foot("$count ignored · show").apply {
+    private fun ignoredLine(count: Int): TextView = foot(getString(R.string.ignored_show, count)).apply {
         setTextColor(Levels.color(context, R.color.text))
         setOnClickListener {
             DeviceIssues.unignoreAll(this@DevicesActivity)
@@ -193,10 +191,10 @@ class DevicesActivity : AppCompatActivity() {
 
         val lastSeen = d.optTs("last_seen")
         val meta = listOfNotNull(
-            if (online) "online" else "offline",
-            lastSeen?.takeIf { !online }?.let { "last seen ${HomeFormat.whenText(it)}" },
+            getString(if (online) R.string.node_online else R.string.node_offline),
+            lastSeen?.takeIf { !online }?.let { getString(R.string.node_last_seen, HomeFormat.whenText(it)) },
             id.takeIf { it != name },
-            "not in the device list".takeIf { !known },
+            getString(R.string.node_not_in_list).takeIf { !known },
         ).joinToString(" · ")
 
         return newCard().apply {
@@ -213,31 +211,33 @@ class DevicesActivity : AppCompatActivity() {
             val rows = mutableListOf<Triple<String, String, Int?>>()
             h.optNum("rssi")?.toInt()?.let { rssi ->
                 val (quality, color) = signal(rssi).let { (q, c) -> q to if (c == R.color.bad) bad("wifi") else c }
-                rows += Triple("WiFi", "$rssi dBm · $quality", color)
+                rows += Triple(getString(R.string.row_wifi), getString(R.string.row_wifi_value, rssi, getString(quality)), color)
             }
-            h.optNum("uptime")?.toInt()?.let { rows += Triple("Uptime", HomeFormat.uptime(it), null) }
+            h.optNum("uptime")?.toInt()?.let { rows += Triple(getString(R.string.row_uptime), HomeFormat.uptime(it), null) }
             h.optNum("heap_free")?.let { free ->
                 val parts = listOfNotNull(
-                    "${kb(free)} free",
-                    h.optNum("heap_min")?.let { "lowest ${kb(it)}" },
-                    h.optNum("heap_block")?.let { "largest block ${kb(it)}" },
+                    getString(R.string.heap_free, kb(free)),
+                    h.optNum("heap_min")?.let { getString(R.string.heap_lowest, kb(it)) },
+                    h.optNum("heap_block")?.let { getString(R.string.heap_largest_block, kb(it)) },
                 )
-                rows += Triple("Heap", parts.joinToString(" · "), null)
+                rows += Triple(getString(R.string.row_heap), parts.joinToString(" · "), null)
             }
             if (h.has("radar_connected")) {
                 val ok = h.optBoolean("radar_connected")
-                rows += Triple("Radar", if (ok) "sending frames" else "not responding", if (ok) null else R.color.bad)
+                rows += Triple(getString(R.string.row_radar), getString(if (ok) R.string.radar_ok else R.string.radar_not_responding),
+                    if (ok) null else R.color.bad)
             }
             h.optString("reset_reason").takeIf { it.isNotEmpty() }?.let { reason ->
-                rows += Triple("Last reset", reason, if (HomeFormat.BAD_RESET_REASONS.any { reason.contains(it) }) bad("restarts") else null)
+                rows += Triple(getString(R.string.row_last_reset), reason, if (HomeFormat.BAD_RESET_REASONS.any { reason.contains(it) }) bad("restarts") else null)
             }
             restarts?.let { r ->
                 val day = r.optInt("last_24h")
                 val week = r.optInt("last_7d")
-                val last = r.optTs("last_restart")?.let { " · last ${HomeFormat.whenText(it)}" }.orEmpty()
-                rows += Triple("Restarts", "$day in 24 h · $week in 7 d$last", if (day > DeviceIssues.MAX_RESTARTS_24H) bad("restarts") else null)
+                val counts = getString(R.string.restarts_counts, day, week)
+                val value = r.optTs("last_restart")?.let { getString(R.string.restarts_counts_last, counts, HomeFormat.whenText(it)) } ?: counts
+                rows += Triple(getString(R.string.row_restarts), value, if (day > DeviceIssues.MAX_RESTARTS_24H) bad("restarts") else null)
             }
-            if (rows.isEmpty()) rows += Triple("", "No recent health data from this node", null)
+            if (rows.isEmpty()) rows += Triple("", getString(R.string.node_no_health), null)
             rows.forEach { (label, value, color) -> addView(row(label, value, color)) }
         }
     }
@@ -264,13 +264,13 @@ class DevicesActivity : AppCompatActivity() {
         }
     }
 
-    private fun kb(bytes: Double) = "%.0f KB".format(Locale.US, bytes / 1024)
+    private fun kb(bytes: Double) = getString(R.string.kb, "%.0f".format(Locale.US, bytes / 1024))
 
     /** The usual WiFi bands: from about -70 dBm on, drops and slow reconnects get likely. */
-    private fun signal(rssi: Int): Pair<String, Int?> = when {
-        rssi >= -60 -> "good" to null
-        rssi >= -70 -> "fair" to null
-        rssi >= -80 -> "weak" to R.color.ok
-        else -> "poor" to R.color.bad
+    private fun signal(rssi: Int): Pair<Int, Int?> = when {
+        rssi >= -60 -> R.string.signal_good to null
+        rssi >= -70 -> R.string.signal_fair to null
+        rssi >= -80 -> R.string.signal_weak to R.color.ok
+        else -> R.string.signal_poor to R.color.bad
     }
 }

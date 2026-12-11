@@ -190,4 +190,110 @@
     <string name="api_network_error">network error</string>
     <string name="last_30_days_daily_averages">Last 30 days, daily averages</string>
     <string name="last_12_months_monthly_averages">Last 12 months, monthly averages</string>
+
+    <!-- Texts set from Kotlin (#513), part 2: Devices, History, notification screens. The counts
+         with tools:ignore="PluralsCandidate" read as before in English; Hungarian has no plural
+         form after a number. -->
+    <string name="type_device" translatable="false">%1$s · %2$s</string>
+    <string name="today">Today</string>
+    <string name="no_data">No data</string>
+    <string name="kb">%1$s KB</string>
+    <string name="mb">%1$s MB</string>
+    <string name="devices_none_yet">No nodes have reported yet</string>
+    <string name="devices_status">Values the nodes sent in the last few minutes; pull down to refresh</string>
+    <string name="devices_server">Server</string>
+    <string name="issues_one">1 thing needs a look</string>
+    <string name="issues_many" tools:ignore="PluralsCandidate">%1$d things need a look</string>
+    <string name="issues_tap_to_ignore">Tap one to ignore it until it changes, e.g. restarts after flashing</string>
+    <string name="ignore_title">Ignore this?</string>
+    <string name="ignore_message">%1$s\n\nIt\'s hidden here and from the red dot until it changes (e.g. another restart). Once it\'s been gone for a day, it counts again next time.</string>
+    <string name="ignore">Ignore</string>
+    <string name="ignored_show" tools:ignore="PluralsCandidate">%1$d ignored · show</string>
+    <string name="node_online">online</string>
+    <string name="node_offline">offline</string>
+    <string name="node_last_seen">last seen %1$s</string>
+    <string name="node_not_in_list">not in the device list</string>
+    <string name="node_no_health">No recent health data from this node</string>
+    <string name="row_wifi">WiFi</string>
+    <string name="row_wifi_value">%1$d dBm · %2$s</string>
+    <string name="row_uptime">Uptime</string>
+    <string name="row_heap">Heap</string>
+    <string name="row_radar">Radar</string>
+    <string name="row_last_reset">Last reset</string>
+    <string name="row_restarts">Restarts</string>
+    <string name="heap_free">%1$s free</string>
+    <string name="heap_lowest">lowest %1$s</string>
+    <string name="heap_largest_block">largest block %1$s</string>
+    <string name="radar_ok">sending frames</string>
+    <string name="radar_not_responding">not responding</string>
+    <string name="restarts_counts">%1$d in 24 h · %2$d in 7 d</string>
+    <string name="restarts_counts_last">%1$s · last %2$s</string>
+    <string name="signal_good">good</string>
+    <string name="signal_fair">fair</string>
+    <string name="signal_weak">weak</string>
+    <string name="signal_poor">poor</string>
+
+    <string name="server_backend">Backend</string>
+    <string name="server_up">up %1$s</string>
+    <string name="server_mqtt_connected">MQTT connected</string>
+    <string name="server_mqtt_disconnected">MQTT disconnected</string>
+    <string name="server_backup">Backup</string>
+    <string name="server_none_yet">none yet</string>
+    <string name="server_backups_kept" tools:ignore="PluralsCandidate">%1$d kept</string>
+    <string name="server_s3_copy">S3 copy</string>
+    <string name="server_uploaded">uploaded %1$s</string>
+    <string name="server_never_uploaded">never uploaded</string>
+    <string name="server_restore_drill">Restore drill</string>
+    <string name="server_never_ran">never ran</string>
+    <string name="server_restored">%1$s restored</string>
+    <string name="server_disk">Disk</string>
+    <string name="server_gb_free">%1$s GB free</string>
+    <string name="server_mb_free">%1$d MB free</string>
+    <string name="server_certificate">Certificate</string>
+    <string name="server_cert_until">until %1$s (%2$d d)</string>
+    <string name="server_not_checked">not checked yet</string>
+
+    <string name="no_radar_data">No radar data</string>
+    <string name="occ_week" tools:ignore="PluralsCandidate">≈ %1$s h in %2$d days</string>
+    <string name="occ_week_busiest" tools:ignore="PluralsCandidate">≈ %1$s h in %2$d days · busiest %3$s</string>
+    <string name="occ_per_day">≈ %1$s h a day on average</string>
+    <string name="occ_per_day_busiest">≈ %1$s h a day on average · busiest %2$s</string>
+    <string name="summary_avg">avg %1$s</string>
+    <string name="summary_avg_peak">%1$s · peak %2$s</string>
+    <string name="summary_range_avg">%1$s–%2$s · %3$s</string>
+    <string name="bars_now">now</string>
+
+    <string name="tab_settings">Settings</string>
+    <string name="tab_unknown">Unknown</string>
+    <string name="history_cant_reach">Can\'t reach the server: %1$s</string>
+    <string name="history_none">No notifications sent yet</string>
+    <string name="history_none_muted">No notifications sent or muted yet</string>
+    <string name="history_last" tools:ignore="PluralsCandidate">The last %1$d pushes, to every phone · tap to open</string>
+    <string name="history_last_muted" tools:ignore="PluralsCandidate">The last %1$d alerts, sent to every phone or muted · tap to open</string>
+    <string name="history_muted_row">%1$s · muted (%2$s)</string>
+
+    <string name="settings_cant_reach">Can\'t reach the server. Settings can\'t be changed right now.</string>
+    <string name="settings_apply_right_away">Changes apply right away.</string>
+    <string name="settings_couldnt_save">Couldn\'t save. Check the connection.</string>
+    <string name="settings_couldnt_change_occupancy">Couldn\'t change occupancy alerts. Check the connection.</string>
+    <string name="occupancy_unknown">Unknown (offline?)</string>
+    <string name="occupancy_armed">Armed – push on arrival</string>
+    <string name="occupancy_off">Off</string>
+    <string name="occupancy_mode_manual">manual</string>
+    <string name="occupancy_mode_auto">auto · location</string>
+    <string name="occupancy_state_mode">%1$s (%2$s)</string>
+    <string name="auto_no_home">No home point set</string>
+    <string name="auto_home_set_on">Home point set · auto on</string>
+    <string name="auto_home_set_off">Home point set · auto off</string>
+    <string name="auto_state_note">%1$s · %2$s</string>
+    <string name="auto_permission_refused">Location permission was refused</string>
+    <string name="auto_allow_all_the_time">Allow location \"All the time\" for the auto-arm</string>
+    <string name="auto_set_home_first">Set this place as home first</string>
+    <string name="auto_no_location_outside">Couldn\'t get the location, try again outside</string>
+    <string name="auto_no_location">Couldn\'t get the location, try again</string>
+    <string name="auto_home_saved">Home point saved</string>
+    <string name="update_home_point">Update home point</string>
+
+    <string name="channel_sensor_alerts">Sensor alerts</string>
+    <string name="channel_occupancy_alerts">Occupancy alerts</string>
 </resources>

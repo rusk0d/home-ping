@@ -28,6 +28,7 @@ class OccupancyBarsView @JvmOverloads constructor(
     private val faint = Levels.color(context, R.color.faint)
     private val muted = Levels.color(context, R.color.muted)
 
+    private val nowLabel = context.getString(R.string.bars_now)
     private val colPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Levels.withAlpha(faint, 0.30f) }
     private val futurePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Levels.withAlpha(faint, 0.12f) }
     private val hatchPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -100,7 +101,7 @@ class OccupancyBarsView @JvmOverloads constructor(
             // Axis: "now" under the current hour, every 3rd hour otherwise,
             // skipping labels right next to "now" so they don't collide
             val label = when {
-                h == currentHour -> "now"
+                h == currentHour -> nowLabel
                 h % 3 == 0 && (currentHour < 0 || kotlin.math.abs(h - currentHour) > 1) -> "%02d".format(h)
                 else -> null
             }
