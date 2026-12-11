@@ -20,16 +20,21 @@ server, change it here in the same PR.
 ## provision.sh
 
 `provision.sh` does steps 1–4 and 6 below from these files: packages, firewall, the nginx and
-Mosquitto files, the certificate hook, the systemd units and fail2ban. Run it as root on the
-server from a copy of the repo:
+Mosquitto files, the certificate hook, the systemd units and fail2ban. It also installs the
+deploy helper from step 5. Run it as root on the server from a copy of the repo:
 
 ```
-deploy/provision.sh --domain <domain> --check   # what would change; changes nothing
-deploy/provision.sh --domain <domain>
+deploy/provision.sh --domain <domain> --deploy-user <user> --check   # what would change; changes nothing
+deploy/provision.sh --domain <domain> --deploy-user <user>
 ```
 
 The CSP in the headers snippet names the host the web page's MQTT connection goes to;
 `--broker-host` sets it, `www.<domain>` by default.
+
+`--deploy-user` is the login `backend/deploy.sh` uses. It gets the sudoers entry that lets it
+run the deploy helper `/usr/local/sbin/iot-deploy`, and only that, without a password
+(README "Updating the server"). The entry is checked with `visudo` before and after it is put
+in place. Without the option, an existing entry is left alone.
 
 Running it again changes only what differs. It backs up each file to
 `/root/provision-backup-<time>/` before replacing it, checks nginx and fail2ban before
@@ -50,9 +55,9 @@ accounts, secrets or the certificate. It finishes with a list of what is left to
    `/etc/mosquitto/passwd-nodes` with the `sensor` account only. Owner `mosquitto` for all
    three files; mode 600 for the password files, 640 for the ACL. Install the certbot hook and run it once by hand with
    `RENEWED_LINEAGE=/etc/letsencrypt/live/<domain>` so `/etc/mosquitto/certs/` exists.
-5. Backend: README "Production setup", then the deploy helper
-   (`sudo bash deploy/install-iot-deploy.sh <deploy user>`, README "Updating the server"),
-   then `backend/deploy.sh` from then on.
+5. Backend: README "Production setup", then the deploy helper (`provision.sh --deploy-user`,
+   or `sudo bash deploy/install-iot-deploy.sh <deploy user>` on its own; README "Updating the
+   server"), then `backend/deploy.sh` from then on.
 6. fail2ban: the two files from `backend/fail2ban/`, then `systemctl restart fail2ban`.
 7. Web page: copy `web/` to the site's root and create `config.js` from `config.example.js`.
 8. Restore the data: `backend/backup_db.py` and the restore drill (README "Backups").

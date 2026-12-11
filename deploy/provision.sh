@@ -7,6 +7,8 @@
 #
 # --broker-host HOST: the host the web page's MQTT connection goes to (MQTT_CONFIG.url in
 # web/config.js), for the CSP in the headers snippet; default www.<domain>.
+# --deploy-user USER: the login backend/deploy.sh uses; gets the sudoers entry for the deploy
+# helper /usr/local/sbin/iot-deploy (#524). Without it an existing entry is left alone.
 #
 # Safe to run again: a file that is already the same is left alone, one that differs is
 # backed up to /root/provision-backup-<time>/ first. nginx and fail2ban are validated before
@@ -27,11 +29,12 @@ set -euo pipefail
 
 usage() { sed -n '2,6p' "$0"; exit 2; }
 
-DOMAIN="" BROKER="" CHECK=0 ROOT=""
+DOMAIN="" BROKER="" CHECK=0 ROOT="" DEPLOY_USER=""
 while [ $# -gt 0 ]; do
     case "$1" in
         --domain) DOMAIN="${2:-}"; shift 2 ;;
         --broker-host) BROKER="${2:-}"; shift 2 ;;
+        --deploy-user) DEPLOY_USER="${2:-}"; shift 2 ;;
         --check) CHECK=1; shift ;;
         --root) ROOT="${2:-}"; shift 2 ;;
         *) usage ;;
@@ -42,7 +45,13 @@ BROKER="${BROKER:-www.$DOMAIN}"
 for h in "$DOMAIN" "$BROKER"; do
     case "$h" in *[!a-z0-9.-]*|.*|*.) echo "not a host name: $h" >&2; exit 2 ;; esac
 done
+if [ -n "$DEPLOY_USER" ] && ! [[ $DEPLOY_USER =~ ^[a-z_][a-z0-9_-]*$ ]]; then
+    echo "not a user name: $DEPLOY_USER" >&2; exit 2
+fi
 if [ -z "$ROOT" ] && [ "$(id -u)" -ne 0 ]; then echo "run as root" >&2; exit 1; fi
+if [ -n "$DEPLOY_USER" ] && [ -z "$ROOT" ] && ! id "$DEPLOY_USER" >/dev/null 2>&1; then
+    echo "no such user: $DEPLOY_USER" >&2; exit 2
+fi
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 BACKUP="$ROOT/root/provision-backup-$(date +%Y%m%d-%H%M%S)"
@@ -254,6 +263,44 @@ if [ "$CHECK" = 0 ] && changed_any /etc/fail2ban; then
         restore_backup /etc/fail2ban; exit 1
     fi
 fi
+
+# ---------------------------------------------------------------------------
+# The deploy helper (#522, #524): backend/deploy.sh runs every server step through it with
+# sudo -n, so its login needs no root. Same files as deploy/install-iot-deploy.sh.
+step "Deploy helper"
+install_file "$REPO/deploy/iot-deploy" /usr/local/sbin/iot-deploy 755 root:root
+SUDOERS=/etc/sudoers.d/iot-deploy
+if [ -n "$DEPLOY_USER" ]; then
+    rule="$(mktemp)"
+    printf '%s ALL=(root) NOPASSWD: /usr/local/sbin/iot-deploy\n' "$DEPLOY_USER" > "$rule"
+    if real && ! visudo -cf "$rule" >/dev/null; then
+        echo "visudo rejects the sudoers entry for $DEPLOY_USER; not installing it" >&2
+        rm -f "$rule"; exit 1
+    fi
+    install_file "$rule" "$SUDOERS" 440 root:root
+    rm -f "$rule"
+    if [ "$CHECK" = 0 ] && changed_any "$SUDOERS"; then
+        if ! real; then say "  (test) visudo -c"
+        elif ! visudo -c >/dev/null; then
+            say "  visudo -c failed: putting the old entry back"
+            rm -f "$SUDOERS"; restore_backup "$SUDOERS"; exit 1
+        fi
+    fi
+elif [ -e "$ROOT$SUDOERS" ]; then
+    say "  kept     $SUDOERS (no --deploy-user given)"
+else
+    say "  missing  $SUDOERS"
+    NEXT+=("Deploy user: run again with --deploy-user USER, so backend/deploy.sh can deploy as USER.")
+fi
+# Earlier root deploys left these folders root's; the helper unpacks as iot
+for d in tools systemd fail2ban nginx; do
+    [ -d "$ROOT/opt/iot/$d" ] || continue
+    if real && [ "$(stat -c %U:%G "/opt/iot/$d")" = iot:iot ]; then continue; fi
+    if [ "$CHECK" = 1 ]; then say "  would chown iot:iot /opt/iot/$d"
+    elif real; then chown iot:iot "/opt/iot/$d"; say "  chowned  /opt/iot/$d"
+    else say "  (test) chown iot:iot /opt/iot/$d"
+    fi
+done
 
 # ---------------------------------------------------------------------------
 step "Summary"
