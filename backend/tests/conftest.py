@@ -16,6 +16,7 @@ from unittest import mock
 
 import pytest
 
+import support
 from support import BACKEND
 
 BACKEND_MODULES = ("server", "config", "state", "store", "alerts", "nodes", "server_checks", "metrics", "ingest", "air", "api",
@@ -39,6 +40,24 @@ if str(BACKEND) not in sys.path:
 def _forget_backend():
     for name in BACKEND_MODULES:
         sys.modules.pop(name, None)
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_call(item):
+    """Every test: collect its failed check() calls and fail it with all of them (#518). An
+    exception still ends the test; the checks that failed before it are added to its report."""
+    support._failures = []
+    try:
+        result = yield
+    except BaseException as exc:
+        if support._failures:
+            exc.add_note("Checks that failed before this:\n  " + "\n  ".join(support._failures))
+        raise
+    finally:
+        failed, support._failures = support._failures, None
+    if failed:
+        pytest.fail(f"{len(failed)} check(s) failed:\n  " + "\n  ".join(failed), pytrace=False)
+    return result
 
 
 @pytest.fixture
