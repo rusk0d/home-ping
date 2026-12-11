@@ -1,0 +1,110 @@
+#!/bin/bash
+# iot-deploy: the root steps of backend/deploy.sh, for a deploy user without a root login (#522).
+# Installed as /usr/local/sbin/iot-deploy (root:root 755) by deploy/install-iot-deploy.sh, which
+# also adds a sudoers entry: the deploy user may run this script, and only this, without a password.
+#
+#   iot-deploy sums PATH...     sha256 of each file (CR ignored), "missing PATH" when absent, then
+#                               the .py files in /opt/iot and /opt/iot/tools ("server-file NAME")
+#   iot-deploy unpack NAME...   tar on stdin (git archive, paths under backend/), only NAME... are
+#                               extracted into /opt/iot, as user iot
+#   iot-deploy pip              install requirements.lock into the venv, as user iot
+#   iot-deploy restart          restart iot-backend, wait up to 30 s for /api/health
+#
+# Every argument is checked: sums reads only the places deploy.sh compares, unpack writes only
+# code files (never .env, keys, the database or backups) and runs tar as iot, so even a crafted
+# archive can't write anything iot couldn't.
+set -euo pipefail
+umask 022
+
+APP=/opt/iot
+SELF=/usr/local/sbin/iot-deploy
+
+die() { echo "iot-deploy: $*" >&2; exit 2; }
+
+# Never read or written by a deploy
+secret() {
+  case "${1##*/}" in
+    .env|.env.*|*.json|*.pem|*.key|data.db|data.db-*|*.sqlite*) return 0 ;;
+  esac
+  return 1
+}
+
+# A path deploy.sh may compare: absolute, plain characters, no "..", in one of these places
+readable() {
+  local p=$1
+  [[ $p == /* && $p != *..* && $p =~ ^[A-Za-z0-9_./-]+$ ]] || return 1
+  ! secret "$p" || return 1
+  case "$p" in
+    "$APP"/*|/etc/systemd/system/*|/etc/fail2ban/filter.d/*|/etc/fail2ban/jail.d/*) return 0 ;;
+    /etc/nginx/sites-available/*|"$SELF") return 0 ;;
+  esac
+  return 1
+}
+
+# A file deploy.sh may write: relative to backend/, plain characters, no "..", not a secret
+writable() {
+  local n=$1
+  [[ $n =~ ^[A-Za-z0-9_][A-Za-z0-9_./-]*$ && $n != *..* && $n != */ ]] || return 1
+  ! secret "$n" || return 1
+  case "$n" in
+    venv/*|backups/*) return 1 ;;
+  esac
+  return 0
+}
+
+cmd=${1:-}
+[ $# -gt 0 ] && shift
+
+case "$cmd" in
+  sums)
+    [ $# -gt 0 ] || die "sums: no paths"
+    for p in "$@"; do readable "$p" || die "sums: refused path: $p"; done
+    for p in "$@"; do
+      if [ -f "$p" ]; then
+        echo "$(tr -d '\r' < "$p" | sha256sum | cut -c1-64) $p"
+      else
+        echo "missing $p"
+      fi
+    done
+    cd "$APP" && ls -1 ./*.py tools/*.py 2>/dev/null | sed 's|^\./||; s|^|server-file |'
+    ;;
+
+  unpack)
+    [ $# -gt 0 ] || die "unpack: no files"
+    members=()
+    for n in "$@"; do
+      writable "$n" || die "unpack: refused file name: $n"
+      members+=("backend/$n")
+    done
+    # As iot: new files are iot's (no chown), and nothing outside iot's reach can be written
+    runuser -u iot -- tar -x --no-same-owner --no-overwrite-dir --strip-components=1 \
+      -C "$APP" -f - -- "${members[@]}"
+    ;;
+
+  pip)
+    [ $# -eq 0 ] || die "pip: no arguments"
+    cd "$APP"
+    home=$(getent passwd iot | cut -d: -f6)
+    runuser -u iot -- env HOME="$home" venv/bin/pip install -q --require-hashes -r requirements.lock
+    ;;
+
+  restart)
+    [ $# -eq 0 ] || die "restart: no arguments"
+    since=$(date '+%Y-%m-%d %H:%M:%S')
+    systemctl restart iot-backend
+    for _ in $(seq 30); do
+      sleep 1
+      if curl -s 127.0.0.1:5000/api/health | grep -q '"ok": *true'; then
+        echo "iot-backend is up, /api/health ok"
+        exit 0
+      fi
+    done
+    echo "iot-backend not healthy after 30 s; warnings since the restart:" >&2
+    journalctl -u iot-backend --since "$since" -p warning --no-pager | tail -20 >&2
+    exit 1
+    ;;
+
+  *)
+    die "usage: iot-deploy sums PATH... | unpack NAME... | pip | restart"
+    ;;
+esac
