@@ -1,11 +1,15 @@
 package com.david.homeenv.ui
 
+import com.david.homeenv.TestTexts
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Before
 import org.junit.Test
 
 class FridgeLimitsTest {
+    @Before fun setUp() = TestTexts.install()
+
     private fun json(s: String) = JSONObject(s)
 
     @Test fun parsesTheApiLimits() {

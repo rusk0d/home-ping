@@ -48,7 +48,7 @@ class MainActivity : AppCompatActivity() {
         val badge = findViewById<View>(R.id.devices_badge)
         badge.visibility = if (count > 0) View.VISIBLE else View.GONE
         findViewById<View>(R.id.devices).contentDescription =
-            if (count > 0) "Devices, $count need a look" else "Devices"
+            if (count > 0) getString(R.string.devices_need_a_look, count) else getString(R.string.devices)
     }
 
     private fun setupPush() {

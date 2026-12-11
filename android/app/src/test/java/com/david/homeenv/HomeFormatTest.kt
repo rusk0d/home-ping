@@ -15,6 +15,7 @@ class HomeFormatTest {
     private lateinit var locale: Locale
 
     @Before fun fixZone() {
+        TestTexts.install()
         zone = TimeZone.getDefault(); locale = Locale.getDefault()
         TimeZone.setDefault(TimeZone.getTimeZone("Europe/Budapest")); Locale.setDefault(Locale.US)
     }

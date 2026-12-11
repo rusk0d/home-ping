@@ -80,7 +80,7 @@ class HomeFragment : Fragment() {
                     val done = withContext(Dispatchers.IO) {
                         Api.postForObject("/api/fridge/loading", JSONObject().put("minutes", minutes))
                     }
-                    if (done == null) Toast.makeText(requireContext(), "Couldn't reach the server", Toast.LENGTH_SHORT).show()
+                    if (done == null) Toast.makeText(requireContext(), R.string.couldnt_reach_the_server, Toast.LENGTH_SHORT).show()
                     loadDashboardData()
                 }
             }
@@ -230,8 +230,8 @@ class HomeFragment : Fragment() {
     private fun renderBanner(now: Long) {
         b.offlineBanner.visibility = if (serverDown) View.VISIBLE else View.GONE
         if (!serverDown) return
-        val since = lastOkAt?.let { " · last data ${HomeFormat.age((now - it) / 1000)}" }.orEmpty()
-        b.offlineBanner.text = "Can't reach the server$since"
+        b.offlineBanner.text = lastOkAt?.let { getString(R.string.offline_banner_since, HomeFormat.age((now - it) / 1000)) }
+            ?: getString(R.string.can_t_reach_the_server)
     }
 
     private fun buildLegend(): CharSequence {
@@ -245,7 +245,7 @@ class HomeFragment : Fragment() {
                 setSpan(ForegroundColorSpan(Levels.color(ctx, color)), start, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 append(" ").append(label)
             }
-            append("   hatched: no data")
+            append("   ").append(getString(R.string.legend_hatched_no_data))
         }
     }
 }

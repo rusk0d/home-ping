@@ -2,6 +2,7 @@ package com.david.homeenv
 
 import android.util.Base64
 import android.util.Log
+import com.david.homeenv.ui.Txt
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -56,7 +57,7 @@ object Api {
                 Fetched(null, "HTTP ${r.code}")
             } else {
                 val json = r.body?.string()?.let { runCatching { JSONObject(it) }.getOrNull() }
-                Fetched(json, if (json == null) "bad response" else null)
+                Fetched(json, if (json == null) Txt.get(R.string.api_bad_response) else null)
             }
         }
     } catch (e: Exception) {
@@ -65,12 +66,13 @@ object Api {
     }
 
     private fun reason(e: Exception, timeoutS: Long?): String = when (e) {
-        is UnknownHostException -> "DNS failed"
-        is SocketTimeoutException -> "timeout"                 // connect or read timeout
-        is InterruptedIOException -> if (timeoutS != null) "timeout (${timeoutS} s)" else "timeout"   // call timeout
-        is ConnectException -> "no connection"
-        is SSLException -> "TLS error"
-        is IOException -> "network error"
+        is UnknownHostException -> Txt.get(R.string.api_dns_failed)
+        is SocketTimeoutException -> Txt.get(R.string.api_timeout)          // connect or read timeout
+        is InterruptedIOException ->                                         // call timeout
+            if (timeoutS != null) Txt.get(R.string.api_timeout_s, timeoutS) else Txt.get(R.string.api_timeout)
+        is ConnectException -> Txt.get(R.string.api_no_connection)
+        is SSLException -> Txt.get(R.string.api_tls_error)
+        is IOException -> Txt.get(R.string.api_network_error)
         else -> e.javaClass.simpleName
     }
 
