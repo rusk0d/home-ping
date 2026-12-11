@@ -13,7 +13,10 @@ import firebase_admin
 from firebase_admin import credentials
 
 import state
-from config import BIND_HOST, PORT, LOG_LEVEL, FIREBASE_CRED, FIREBASE_TIMEOUT, MQTT_HOST, MQTT_PASS, MQTT_PORT, MQTT_USER
+from config import (
+    BIND_HOST, PORT, LOG_LEVEL, FIREBASE_CRED, FIREBASE_TIMEOUT, MQTT_HOST, MQTT_PASS, MQTT_PORT, MQTT_USER,
+    PUSHES_OFF,
+)
 from store import get_state, load_alert_state, prune, rollup_hourly
 from schema import init_db
 from nodes import node_check_loop
@@ -25,6 +28,9 @@ log = logging.getLogger(__name__)
 
 
 def init_firebase():
+    if PUSHES_OFF:
+        log.warning("PUSHES=off: no Firebase, pushes are only logged (#516)")
+        return
     try:
         firebase_admin.get_app()   # already initialised (e.g. start() called twice)
     except ValueError:

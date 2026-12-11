@@ -9,7 +9,7 @@ from datetime import datetime
 from firebase_admin import messaging
 
 import state
-from config import NOTIFICATION_COOLDOWN, NOTIFY_KINDS, PUSH_RETRY_SECONDS, PUSH_WAIT, QUIET_DEFAULTS
+from config import NOTIFICATION_COOLDOWN, NOTIFY_KINDS, PUSHES_OFF, PUSH_RETRY_SECONDS, PUSH_WAIT, QUIET_DEFAULTS
 from store import get_state, log_event, set_state
 
 log = logging.getLogger(__name__)
@@ -66,6 +66,9 @@ def _send_now(title, body, data=None):
     High priority so it is delivered while the phone is in Doze.
     """
     log.debug("Sending push: title=%s, body=%s, data=%s", title, body, data)
+    if PUSHES_OFF:
+        log.info("Push (PUSHES=off, not sent): %s: %s", title, body)
+        return True
     try:
         message = messaging.Message(
             data={"title": title, "body": body, **(data or {})},
