@@ -5,14 +5,18 @@ import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.widget.TextView
 import androidx.annotation.ColorRes
+import androidx.annotation.StringRes
 import androidx.core.content.ContextCompat
 import com.david.homeenv.R
 import org.json.JSONObject
 import java.util.Locale
 import kotlin.math.ln
 
-/** A level label and its colour, e.g. "Comfortable" / good. */
-data class Level(val text: String, @param:ColorRes val color: Int)
+/**
+ * A level label and its colour, e.g. "Comfortable" / good. [text] is a string resource (#513);
+ * [short] the widget's shorter form ("Stuffy" for "Stuffy – open a window").
+ */
+data class Level(@param:StringRes val text: Int, @param:ColorRes val color: Int, @param:StringRes val short: Int = text)
 
 /**
  * A banded scale: the value range a gauge shows, the band stops, and the colour of each
@@ -46,11 +50,11 @@ data class FridgeLimits(val cold: Double, val warm: Double, val hot: Double, val
 
     /** The card's status line for the node's [alert], e.g. "above 7 °C for 30+ min". */
     fun status(alert: String): String = when (alert) {
-        "" -> "normal"
-        "cold" -> "below ${num(cold)} °C for $minutes+ min"
-        "warm_low" -> "above ${num(warm)} °C for $minutes+ min"
-        "warm_critical" -> "above ${num(hot)} °C for $minutes+ min"
-        "warm_critical_duration" -> "above ${num(warm)} °C for ${num(longMinutes / 60.0)}+ h"
+        "" -> Txt.get(R.string.fridge_status_normal)
+        "cold" -> Txt.get(R.string.fridge_status_below, num(cold), minutes)
+        "warm_low" -> Txt.get(R.string.fridge_status_above, num(warm), minutes)
+        "warm_critical" -> Txt.get(R.string.fridge_status_above, num(hot), minutes)
+        "warm_critical_duration" -> Txt.get(R.string.fridge_status_above_hours, num(warm), num(longMinutes / 60.0))
         else -> alert
     }
 
@@ -99,10 +103,10 @@ object Levels {
     fun co2(ppm: Int): Level {
         val (fresh, ok, stuffy) = CO2.stops
         return when {
-            ppm < fresh -> Level("Fresh", R.color.good)
-            ppm < ok -> Level("OK", R.color.ok)
-            ppm < stuffy -> Level("Stuffy – open a window", R.color.poor)
-            else -> Level("Poor – ventilate now", R.color.bad)
+            ppm < fresh -> CO2_FRESH
+            ppm < ok -> CO2_OK
+            ppm < stuffy -> CO2_STUFFY
+            else -> CO2_POOR
         }
     }
 
@@ -111,46 +115,51 @@ object Levels {
      * band. Null for an unknown or missing band: callers then fall back to [co2].
      */
     fun co2Band(band: String?): Level? = when (band) {
-        "good" -> Level("Fresh", R.color.good)
-        "fair" -> Level("OK", R.color.ok)
-        "stuffy" -> Level("Stuffy – open a window", R.color.poor)
-        "bad" -> Level("Poor – ventilate now", R.color.bad)
+        "good" -> CO2_FRESH
+        "fair" -> CO2_OK
+        "stuffy" -> CO2_STUFFY
+        "bad" -> CO2_POOR
         else -> null
     }
+
+    private val CO2_FRESH = Level(R.string.level_fresh, R.color.good)
+    private val CO2_OK = Level(R.string.level_ok, R.color.ok)
+    private val CO2_STUFFY = Level(R.string.level_stuffy, R.color.poor, R.string.level_stuffy_short)
+    private val CO2_POOR = Level(R.string.level_poor_air, R.color.bad, R.string.level_poor_air_short)
 
     fun humidity(h: Double): Level {
         val (veryDry, dry, comfortable, humid) = HUMIDITY.stops
         return when {
-            h < veryDry -> Level("Very dry", R.color.poor)
-            h < dry -> Level("Dry", R.color.ok)
-            h <= comfortable -> Level("Comfortable", R.color.good)
-            h <= humid -> Level("Humid", R.color.ok)
-            else -> Level("Very humid", R.color.poor)
+            h < veryDry -> Level(R.string.level_very_dry, R.color.poor)
+            h < dry -> Level(R.string.level_dry, R.color.ok)
+            h <= comfortable -> Level(R.string.level_comfortable, R.color.good)
+            h <= humid -> Level(R.string.level_humid, R.color.ok)
+            else -> Level(R.string.level_very_humid, R.color.poor)
         }
     }
 
     fun temperature(t: Double): Level {
         val (cold, cool, comfortable, warm) = TEMPERATURE.stops
         return when {
-            t < cold -> Level("Cold", R.color.accent_hum)
-            t < cool -> Level("Cool", R.color.ok)
-            t <= comfortable -> Level("Comfortable", R.color.good)
-            t <= warm -> Level("Warm", R.color.ok)
-            else -> Level("Hot", R.color.bad)
+            t < cold -> Level(R.string.level_cold, R.color.accent_hum)
+            t < cool -> Level(R.string.level_cool, R.color.ok)
+            t <= comfortable -> Level(R.string.level_comfortable, R.color.good)
+            t <= warm -> Level(R.string.level_warm, R.color.ok)
+            else -> Level(R.string.level_hot, R.color.bad)
         }
     }
 
     /** Fridge chip from the node's own `alert` state (#290, #296), not the room temperature scale. */
     fun fridge(alert: String): Level = when (alert) {
-        "" -> Level("OK", R.color.good)
-        "warm_low" -> Level("Warming", R.color.poor)
-        "warm_critical", "warm_critical_duration" -> Level("Too warm", R.color.bad)
-        "cold" -> Level("Too cold", R.color.poor)
-        else -> Level("Alert", R.color.poor)
+        "" -> Level(R.string.level_ok, R.color.good)
+        "warm_low" -> Level(R.string.level_warming, R.color.poor)
+        "warm_critical", "warm_critical_duration" -> Level(R.string.level_too_warm, R.color.bad)
+        "cold" -> Level(R.string.level_too_cold, R.color.poor)
+        else -> Level(R.string.level_alert, R.color.poor)
     }
 
     /** Humidity chip while /api/air reports `mould_risk` (#177; contracts/api.md). */
-    val MOULD_RISK = Level("Mould risk", R.color.poor)
+    val MOULD_RISK = Level(R.string.level_mould_risk, R.color.poor)
 
     /**
      * Dew point in °C from temperature (°C) and relative humidity (%), Magnus formula with
@@ -165,11 +174,11 @@ object Levels {
 
     /** 3 h pressure change in hPa → outlook (kept from the old Android screen). */
     fun pressureTrend(delta: Double) = when {
-        delta <= -3.0 -> Level("Storm likely", R.color.bad)
-        delta <= -1.0 -> Level("Falling", R.color.ok)
-        delta < 1.0 -> Level("Steady", R.color.good)
-        delta < 3.0 -> Level("Rising", R.color.good)
-        else -> Level("Clearing fast", R.color.accent_hum)
+        delta <= -3.0 -> Level(R.string.level_storm_likely, R.color.bad)
+        delta <= -1.0 -> Level(R.string.level_falling, R.color.ok)
+        delta < 1.0 -> Level(R.string.level_steady, R.color.good)
+        delta < 3.0 -> Level(R.string.level_rising, R.color.good)
+        else -> Level(R.string.level_clearing_fast, R.color.accent_hum)
     }
 
     /** Hourly occupancy % → bar colour (web: occColor). */
@@ -189,7 +198,7 @@ object Levels {
             return
         }
         val color = ContextCompat.getColor(view.context, level.color)
-        view.text = level.text
+        view.text = Txt.get(level.text)
         view.setTextColor(color)
         view.background = GradientDrawable().apply {
             cornerRadius = 999f

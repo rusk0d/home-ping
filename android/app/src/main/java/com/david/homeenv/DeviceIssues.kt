@@ -1,6 +1,7 @@
 package com.david.homeenv
 
 import android.content.Context
+import com.david.homeenv.ui.Txt
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -32,10 +33,10 @@ object DeviceIssues {
             val id = d.optString("device")
             val name = d.optString("name").ifEmpty { id }
             if (!d.optBoolean("online") && d.optBoolean("known", true)) {
-                out += Issue("offline:$id", "$name is offline", d.optString("last_seen"))
+                out += Issue("offline:$id", Txt.get(R.string.issue_offline, name), d.optString("last_seen"))
             }
             d.optJSONObject("health")?.optNum("rssi")?.toInt()?.takeIf { it < WEAK_RSSI }?.let {
-                out += Issue("wifi:$id", "$name: weak WiFi ($it dBm)")
+                out += Issue("wifi:$id", Txt.get(R.string.issue_weak_wifi, name, it))
             }
         }
         restarts?.keys()?.forEach { id ->
@@ -46,28 +47,28 @@ object DeviceIssues {
             // Another restart is a change: it shows again
             val last = r.optString("last_restart")
             when {
-                day > MAX_RESTARTS_24H -> out += Issue("restarts:$id", "$name: $day restarts in 24 h", last)
+                day > MAX_RESTARTS_24H -> out += Issue("restarts:$id", Txt.get(R.string.issue_restarts, name, day), last)
                 day > 0 && reason != null && HomeFormat.BAD_RESET_REASONS.any { reason.contains(it) } ->
-                    out += Issue("restarts:$id", "$name: $reason reset", last)
+                    out += Issue("restarts:$id", Txt.get(R.string.issue_reset, name, reason), last)
             }
         }
         server?.let { s ->
             s.optJSONObject("backend")?.takeIf { !it.optBoolean("mqtt_connected", true) }?.let {
-                out += Issue("mqtt", "Backend: MQTT disconnected")
+                out += Issue("mqtt", Txt.get(R.string.issue_mqtt))
             }
-            if (s.failed("backup")) out += Issue("backup", "Backup overdue", s.lastOf("backup"))
-            if (s.failed("offsite")) out += Issue("offsite", "S3 copy overdue", s.lastOf("offsite"))
+            if (s.failed("backup")) out += Issue("backup", Txt.get(R.string.issue_backup), s.lastOf("backup"))
+            if (s.failed("offsite")) out += Issue("offsite", Txt.get(R.string.issue_offsite), s.lastOf("offsite"))
             s.optJSONObject("drill")?.takeIf { !it.optBoolean("ok", true) }?.let {
-                val text = if (it.isNull("error")) "Restore drill overdue" else "Restore drill failed"
+                val text = Txt.get(if (it.isNull("error")) R.string.issue_drill_overdue else R.string.issue_drill_failed)
                 out += Issue("drill", text, s.lastOf("drill"))
             }
-            if (s.failed("disk")) out += Issue("disk", "Disk almost full")
+            if (s.failed("disk")) out += Issue("disk", Txt.get(R.string.issue_disk))
             val certs = s.optJSONArray("certs")
             for (i in 0 until (certs?.length() ?: 0)) {
                 val c = certs?.optJSONObject(i) ?: continue
                 if (!c.isNull("ok") && !c.optBoolean("ok")) {
                     val target = c.optString("target")
-                    out += Issue("cert:$target", "Certificate: $target", c.optString("expires") + c.optString("error"))
+                    out += Issue("cert:$target", Txt.get(R.string.issue_cert, target), c.optString("expires") + c.optString("error"))
                 }
             }
         }

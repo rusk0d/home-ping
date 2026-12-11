@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
+import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.david.homeenv.databinding.ActivityHistoryBinding
@@ -35,10 +36,10 @@ import kotlinx.coroutines.withContext
  */
 class HistoryActivity : AppCompatActivity() {
 
-    private enum class Range(val subtitle: String) {
-        WEEK("Last 7 days, hourly averages"),
-        MONTH("Last 30 days, daily averages"),
-        YEAR("Last 12 months, monthly averages"),
+    private enum class Range(@param:StringRes val label: Int, @param:StringRes val subtitle: Int) {
+        WEEK(R.string.t_7_days, R.string.last_7_days_hourly_averages),
+        MONTH(R.string.t_30_days, R.string.last_30_days_daily_averages),
+        YEAR(R.string.t_12_months, R.string.last_12_months_monthly_averages),
     }
 
     /** A chart on this screen. */
@@ -108,9 +109,9 @@ class HistoryActivity : AppCompatActivity() {
 
     private fun load() {
         for ((view, r) in rangeViews()) {
-            Levels.applyChip(view, Level(view.text.toString(), if (r == range) R.color.good else R.color.muted))
+            Levels.applyChip(view, Level(r.label, if (r == range) R.color.good else R.color.muted))
         }
-        b.subtitle.text = range.subtitle
+        b.subtitle.setText(range.subtitle)
         b.swipeRefresh.isRefreshing = true
         val r = range
         // A newer load (another range picked) replaces this one; cancelled with the activity too

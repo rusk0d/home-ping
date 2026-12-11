@@ -187,7 +187,7 @@ class HomeEnvWidget : AppWidgetProvider() {
 
         // Keep the last values on screen while fetching; only show that it's refreshing
         val refreshing = RemoteViews(context.packageName, R.layout.widget_homeenv)
-        refreshing.setTextViewText(R.id.w_updated, "updating…")
+        refreshing.setTextViewText(R.id.w_updated, context.getString(R.string.widget_updating))
         refreshing.attachClicks()
         manager.partiallyUpdateAppWidget(widgetId, refreshing)
 
@@ -247,9 +247,9 @@ class HomeEnvWidget : AppWidgetProvider() {
             views.setTextViewText(R.id.w_occ_value, "--")
             views.setTextViewText(R.id.w_occ_level, " ")
         } else {
-            views.setTextViewText(R.id.w_occ_value, if (occupied) "Yes" else "No")
+            views.setTextViewText(R.id.w_occ_value, context.getString(if (occupied) R.string.yes else R.string.no))
             val pct = confidence ?: 0.0
-            views.setTextViewText(R.id.w_occ_level, String.format(Locale.US, "conf. %.0f%%", pct))
+            views.setTextViewText(R.id.w_occ_level, context.getString(R.string.widget_confidence, String.format(Locale.US, "%.0f", pct)))
             // Grey text below 20 % (the faint bar colour is too pale for text)
             val color = if (pct < Levels.OCCUPANCY.stops[0]) R.color.muted else Levels.occupancy(pct)
             views.setTextColor(R.id.w_occ_level, Levels.color(context, color))
@@ -261,15 +261,15 @@ class HomeEnvWidget : AppWidgetProvider() {
         views.setTextViewText(R.id.w_co2_value, co2?.let { String.format(Locale.US, "%.0f", it) } ?: "--")
         // Short level text ("Stuffy", not "Stuffy – open a window"): the row is narrow
         val co2Level = co2?.let { Levels.co2Band(air?.optString("band")) ?: Levels.co2(it.toInt()) }
-        setLevel(context, views, R.id.w_co2_level, co2Level?.let { it.copy(text = it.text.substringBefore(" –")) })
+        setLevel(context, views, R.id.w_co2_level, co2Level?.let { it.copy(text = it.short) })
         val co2Width = gaugeWidth * 3 + (2 * GAUGE_GAP_DP * context.resources.displayMetrics.density).toInt()
         views.setImageViewBitmap(R.id.w_co2_gauge, WidgetGauge.render(context, Levels.CO2, co2, co2Width, CO2_GAUGE_HEIGHT_DP))
 
         // Online = the sensor node reported within the backend's heartbeat timeout
         views.setInt(R.id.w_online_dot, "setColorFilter", Levels.color(context, if (online) R.color.good else R.color.bad))
-        views.setTextViewText(R.id.w_online, if (online) "Sensors online" else "Sensors offline")
+        views.setTextViewText(R.id.w_online, context.getString(if (online) R.string.widget_sensors_online else R.string.widget_sensors_offline))
         views.setTextColor(R.id.w_online, Levels.color(context, if (online) R.color.muted else R.color.bad))
-        views.setTextViewText(R.id.w_updated, "updated " + SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date()))
+        views.setTextViewText(R.id.w_updated, context.getString(R.string.widget_updated, SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())))
         return views
     }
 
@@ -280,19 +280,20 @@ class HomeEnvWidget : AppWidgetProvider() {
     private fun offline(context: Context, error: String?): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_homeenv)
         views.setInt(R.id.w_online_dot, "setColorFilter", Levels.color(context, R.color.bad))
-        views.setTextViewText(R.id.w_online, phoneSideReason(context) ?: "Server: ${error ?: "unreachable"}")
+        views.setTextViewText(R.id.w_online, phoneSideReason(context)
+            ?: context.getString(R.string.widget_server_error, error ?: context.getString(R.string.widget_unreachable)))
         views.setTextColor(R.id.w_online, Levels.color(context, R.color.bad))
-        views.setTextViewText(R.id.w_updated, "tried " + SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date()))
+        views.setTextViewText(R.id.w_updated, context.getString(R.string.widget_tried, SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())))
         return views
     }
 
     private fun phoneSideReason(context: Context): String? = try {
         val cm = context.getSystemService(ConnectivityManager::class.java)
         when {
-            cm.activeNetwork == null -> "No network"
+            cm.activeNetwork == null -> context.getString(R.string.widget_no_network)
             // Data Saver only blocks background data on metered networks (mobile data)
             cm.isActiveNetworkMetered &&
-                cm.restrictBackgroundStatus == ConnectivityManager.RESTRICT_BACKGROUND_STATUS_ENABLED -> "Data Saver blocks it"
+                cm.restrictBackgroundStatus == ConnectivityManager.RESTRICT_BACKGROUND_STATUS_ENABLED -> context.getString(R.string.widget_data_saver)
             else -> null
         }
     } catch (_: Exception) {
@@ -300,7 +301,7 @@ class HomeEnvWidget : AppWidgetProvider() {
     }
 
     private fun setLevel(context: Context, views: RemoteViews, id: Int, level: Level?) {
-        views.setTextViewText(id, level?.text ?: " ")
+        views.setTextViewText(id, level?.let { context.getString(it.text) } ?: " ")
         if (level != null) views.setTextColor(id, Levels.color(context, level.color))
     }
 

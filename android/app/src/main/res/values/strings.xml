@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="widget_description">Temperature, humidity and occupancy with gauges</string>
 
     <!-- Texts from the layouts (#509). Placeholders and units are not translatable. -->
@@ -30,7 +30,7 @@
     <string name="occupied_now">Occupied now</string>
     <string name="confidence">confidence --</string>
     <string name="ppm" translatable="false">ppm</string>
-    <string name="placeholder_sensor" translatable="false">sensor --</string>
+    <string name="placeholder_sensor">sensor --</string>
     <string name="loading_it_pause_alerts">Loading it? Pause alerts</string>
     <string name="occupancy_today">Occupancy today</string>
     <string name="last_24_hours">Last 24 hours</string>
@@ -73,4 +73,121 @@
     <string name="pct">%</string>
     <string name="occupied">OCCUPIED</string>
     <string name="refresh">Refresh</string>
+
+    <!-- Texts set from Kotlin (#513), part 1: levels, Home cards, widget, shared formats.
+         Numbers come in already formatted (%1$s), so the decimal point doesn't follow the language. -->
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+    <string name="cancel">Cancel</string>
+    <string name="couldnt_reach_the_server">Couldn\'t reach the server</string>
+    <string name="offline_banner_since">Can\'t reach the server · last data %1$s</string>
+    <string name="legend_hatched_no_data">hatched: no data</string>
+
+    <string name="level_fresh">Fresh</string>
+    <string name="level_ok">OK</string>
+    <string name="level_stuffy">Stuffy – open a window</string>
+    <string name="level_stuffy_short">Stuffy</string>
+    <string name="level_poor_air">Poor – ventilate now</string>
+    <string name="level_poor_air_short">Poor</string>
+    <string name="level_no_valid_reading">No valid reading</string>
+    <string name="level_very_dry">Very dry</string>
+    <string name="level_dry">Dry</string>
+    <string name="level_comfortable">Comfortable</string>
+    <string name="level_humid">Humid</string>
+    <string name="level_very_humid">Very humid</string>
+    <string name="level_mould_risk">Mould risk</string>
+    <string name="level_cold">Cold</string>
+    <string name="level_cool">Cool</string>
+    <string name="level_warm">Warm</string>
+    <string name="level_hot">Hot</string>
+    <string name="level_warming">Warming</string>
+    <string name="level_too_warm">Too warm</string>
+    <string name="level_too_cold">Too cold</string>
+    <string name="level_alert">Alert</string>
+    <string name="level_storm_likely">Storm likely</string>
+    <string name="level_falling">Falling</string>
+    <string name="level_steady">Steady</string>
+    <string name="level_rising">Rising</string>
+    <string name="level_clearing_fast">Clearing fast</string>
+    <string name="level_occupied">Occupied</string>
+    <string name="level_vacant">Vacant</string>
+
+    <string name="age_just_now">just now</string>
+    <string name="age_seconds">%1$ds ago</string>
+    <string name="age_minutes">%1$dm ago</string>
+    <string name="age_hours">%1$dh ago</string>
+    <string name="when_today">today %1$s</string>
+    <string name="when_yesterday">yesterday %1$s</string>
+    <string name="when_date">%1$s %2$s</string>
+    <string name="duration_d_h">%1$dd %2$dh</string>
+    <string name="duration_h_m">%1$dh %2$dm</string>
+    <string name="duration_m">%1$dm</string>
+    <string name="minutes_text">%1$d min</string>
+    <string name="hours_text">%1$d h</string>
+    <string name="hours_minutes_text">%1$d h %2$d min</string>
+    <string name="today_range">today %1$s–%2$s%3$s</string>
+
+    <string name="room_dew">dew %1$s°C</string>
+    <string name="co2_sensor_ok">sensor OK</string>
+    <string name="co2_sensor_fault">sensor fault / warming up</string>
+    <string name="aired_none">not aired yet today</string>
+    <string name="aired_once">aired once today · %1$s</string>
+    <string name="aired_many">aired %1$d× today · %2$s</string>
+    <string name="confidence_value">confidence %1$s</string>
+    <string name="pressure_trend">3 h: %1$s hPa</string>
+    <string name="pressure_trend_none">3 h: not enough data</string>
+    <string name="occ_today">≈ %1$s h occupied</string>
+    <string name="occ_today_busiest">≈ %1$s h occupied · busiest %2$s</string>
+
+    <string name="fridge_status_normal">normal</string>
+    <string name="fridge_status_below">below %1$s °C for %2$d+ min</string>
+    <string name="fridge_status_above">above %1$s °C for %2$d+ min</string>
+    <string name="fridge_status_above_hours">above %1$s °C for %2$s+ h</string>
+    <string name="fridge_door_open">door open?</string>
+    <string name="fridge_door_open_since">door open? since %1$s</string>
+    <string name="fridge_no_data">no data</string>
+    <string name="fridge_today_range">today %1$s–%2$s°</string>
+    <string name="fridge_paused_until">Alerts paused until %1$s · resume</string>
+    <string name="fridge_loading_title">Loading the fridge</string>
+    <string name="fridge_loading_paused">The door and \"too warm\" alerts are paused until %1$s. Anything still on when they resume is pushed then.</string>
+    <string name="fridge_resume_now">Resume now</string>
+    <string name="fridge_keep_paused">Keep paused</string>
+    <string name="fridge_pause_1h">Pause alerts for 1 hour</string>
+    <string name="fridge_pause_2h">Pause alerts for 2 hours</string>
+
+    <string name="issue_offline">%1$s is offline</string>
+    <string name="issue_weak_wifi">%1$s: weak WiFi (%2$d dBm)</string>
+    <!-- Only shown for more than 2 restarts; Hungarian needs no plural form after a number -->
+    <string name="issue_restarts" tools:ignore="PluralsCandidate">%1$s: %2$d restarts in 24 h</string>
+    <string name="issue_reset">%1$s: %2$s reset</string>
+    <string name="issue_mqtt">Backend: MQTT disconnected</string>
+    <string name="issue_backup">Backup overdue</string>
+    <string name="issue_offsite">S3 copy overdue</string>
+    <string name="issue_drill_overdue">Restore drill overdue</string>
+    <string name="issue_drill_failed">Restore drill failed</string>
+    <string name="issue_disk">Disk almost full</string>
+    <string name="issue_cert">Certificate: %1$s</string>
+    <!-- Screen reader text; the same for 1 and more, as before -->
+    <string name="devices_need_a_look" tools:ignore="PluralsCandidate">Devices, %1$d need a look</string>
+
+    <string name="widget_updating">updating…</string>
+    <string name="widget_confidence">conf. %1$s%%</string>
+    <string name="widget_sensors_online">Sensors online</string>
+    <string name="widget_sensors_offline">Sensors offline</string>
+    <string name="widget_updated">updated %1$s</string>
+    <string name="widget_tried">tried %1$s</string>
+    <string name="widget_server_error">Server: %1$s</string>
+    <string name="widget_unreachable">unreachable</string>
+    <string name="widget_no_network">No network</string>
+    <string name="widget_data_saver">Data Saver blocks it</string>
+
+    <string name="api_bad_response">bad response</string>
+    <string name="api_dns_failed">DNS failed</string>
+    <string name="api_timeout">timeout</string>
+    <string name="api_timeout_s">timeout (%1$d s)</string>
+    <string name="api_no_connection">no connection</string>
+    <string name="api_tls_error">TLS error</string>
+    <string name="api_network_error">network error</string>
+    <string name="last_30_days_daily_averages">Last 30 days, daily averages</string>
+    <string name="last_12_months_monthly_averages">Last 12 months, monthly averages</string>
 </resources>

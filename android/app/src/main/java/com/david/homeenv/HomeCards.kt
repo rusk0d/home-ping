@@ -10,6 +10,7 @@ import com.david.homeenv.ui.FridgeLimits
 import com.david.homeenv.ui.Level
 import com.david.homeenv.ui.Levels
 import com.david.homeenv.ui.SparklineView
+import com.david.homeenv.ui.Txt
 import org.json.JSONArray
 import org.json.JSONObject
 import java.text.SimpleDateFormat
@@ -68,7 +69,7 @@ class RoomCard(b: FragmentHomeBinding) : HomeCard(b) {
         val mould = air?.optBoolean("mould_risk") == true
         Levels.applyChip(b.humidityChip, if (mould && hum != null) Levels.MOULD_RISK else hum?.let(Levels::humidity))
         val dew = if (temp != null && hum != null) Levels.dewPoint(temp, hum) else null
-        b.humidityDew.text = dew?.let { "dew %.0f°C".format(Locale.US, it) } ?: ""
+        b.humidityDew.text = dew?.let { Txt.get(R.string.room_dew, "%.0f".format(Locale.US, it)) } ?: ""
         // env_ts is the env reading's own time; `ts` can be the radar's (contracts/api.md, #11)
         envTs = main?.optTs("env_ts")
     }
@@ -106,13 +107,13 @@ class Co2Card(b: FragmentHomeBinding) : HomeCard(b) {
             Levels.applyChip(b.co2Chip, level)
             b.cardCo2.accentColor = Levels.color(ctx, level.color)
         } else {
-            Levels.applyChip(b.co2Chip, if (node != null) Level("No valid reading", R.color.ok) else null)
+            Levels.applyChip(b.co2Chip, if (node != null) Level(R.string.level_no_valid_reading, R.color.ok) else null)
             b.cardCo2.accentColor = Levels.color(ctx, R.color.faint)
         }
         b.co2SensorStatus.text = when (sensorOk) {
-            true -> "sensor OK"
-            false -> "sensor fault / warming up"
-            null -> "sensor --"
+            true -> Txt.get(R.string.co2_sensor_ok)
+            false -> Txt.get(R.string.co2_sensor_fault)
+            null -> Txt.get(R.string.placeholder_sensor)
         }
         co2Ts = node?.optTs("co2_ts")
         // How often and how long the windows were open today (#426): the backend's window spells
@@ -123,9 +124,9 @@ class Co2Card(b: FragmentHomeBinding) : HomeCard(b) {
 
     /** "aired 3× today · 41 min", "aired once today · 18 min", "not aired yet today". */
     private fun airedText(count: Int, minutes: Int): String = when (count) {
-        0 -> "not aired yet today"
-        1 -> "aired once today · ${HomeFormat.minutesText(minutes)}"
-        else -> "aired $count× today · ${HomeFormat.minutesText(minutes)}"
+        0 -> Txt.get(R.string.aired_none)
+        1 -> Txt.get(R.string.aired_once, HomeFormat.minutesText(minutes))
+        else -> Txt.get(R.string.aired_many, count, HomeFormat.minutesText(minutes))
     }
 
     override fun updateAge(now: Long) {
@@ -145,14 +146,15 @@ class OccupancyNowCard(b: FragmentHomeBinding) : HomeCard(b) {
         val combined = latest.optJSONObject("combined") ?: return
         // Both null when no radar reported recently
         val occupied = combined.optNum("occupied")?.let { it == 1.0 }
-        b.occupiedValue.text = when (occupied) { true -> "Yes"; false -> "No"; null -> "--" }
+        b.occupiedValue.text = Txt.get(when (occupied) { true -> R.string.yes; false -> R.string.no; null -> R.string.placeholder_dash })
         Levels.applyChip(b.occupiedChip, when (occupied) {
-            true -> Level("Occupied", R.color.good)
-            false -> Level("Vacant", R.color.muted)
+            true -> Level(R.string.level_occupied, R.color.good)
+            false -> Level(R.string.level_vacant, R.color.muted)
             null -> null
         })
         b.cardOccNow.accentColor = Levels.color(ctx, if (occupied == true) R.color.good else R.color.faint)
-        b.confidenceValue.text = "confidence " + (combined.optNum("confidence")?.let { "%.0f%%".format(Locale.US, it) } ?: "--")
+        b.confidenceValue.text = Txt.get(R.string.confidence_value,
+            combined.optNum("confidence")?.let { "%.0f%%".format(Locale.US, it) } ?: Txt.get(R.string.placeholder_dash))
     }
 }
 
@@ -190,11 +192,13 @@ class FridgeCard(b: FragmentHomeBinding) : HomeCard(b) {
         b.fridgeGauge.value = temp
         // The door left open (#361, the backend's door push #336): it leads the status, in red
         val doorOpen = fridge?.optBoolean("door_open") == true
-        val door = if (!doorOpen) null else "door open?" + (fridge?.optTs("door_open_since")
-            ?.let { " since " + SimpleDateFormat("HH:mm", Locale.getDefault()).format(it) } ?: "")
+        val door = if (!doorOpen) null else fridge?.optTs("door_open_since")
+            ?.let { Txt.get(R.string.fridge_door_open_since, SimpleDateFormat("HH:mm", Locale.getDefault()).format(it)) }
+            ?: Txt.get(R.string.fridge_door_open)
         b.fridgeStatus.text = when {
-            fridge == null || temp == null -> "no data"
-            door != null -> listOf(door, limits.status(alert)).filter { it != "normal" }.joinToString(" · ")
+            fridge == null || temp == null -> Txt.get(R.string.fridge_no_data)
+            door != null && alert.isEmpty() -> door   // "normal" isn't worth saying next to the door
+            door != null -> "$door · ${limits.status(alert)}"
             else -> limits.status(alert)
         }
         b.fridgeStatus.setTextColor(Levels.color(ctx, if (door != null) R.color.bad else R.color.muted))
@@ -212,7 +216,8 @@ class FridgeCard(b: FragmentHomeBinding) : HomeCard(b) {
         val lo = items.mapNotNull { it.optNum("min_fridge") }.minOrNull()
         val hi = items.mapNotNull { it.optNum("max_fridge") }.maxOrNull()
         b.fridgeRange.visibility = if (lo != null && hi != null) View.VISIBLE else View.GONE
-        if (lo != null && hi != null) b.fridgeRange.text = "today %.1f–%.1f°".format(Locale.US, lo, hi)
+        if (lo != null && hi != null) b.fridgeRange.text = Txt.get(R.string.fridge_today_range,
+            "%.1f".format(Locale.US, lo), "%.1f".format(Locale.US, hi))
     }
 
     /** The hold while it's on, else null: it runs out on its own, between two loads too. */
@@ -220,8 +225,8 @@ class FridgeCard(b: FragmentHomeBinding) : HomeCard(b) {
 
     private fun showLoading(now: Long) {
         b.fridgeLoading.text = activeHold(now)
-            ?.let { "Alerts paused until ${SimpleDateFormat("HH:mm", Locale.getDefault()).format(it)} · resume" }
-            ?: "Loading it? Pause alerts"
+            ?.let { Txt.get(R.string.fridge_paused_until, SimpleDateFormat("HH:mm", Locale.getDefault()).format(it)) }
+            ?: Txt.get(R.string.loading_it_pause_alerts)
     }
 
     /**
@@ -230,17 +235,16 @@ class FridgeCard(b: FragmentHomeBinding) : HomeCard(b) {
      */
     private fun askLoading() {
         val until = activeHold(System.currentTimeMillis())
-        val dialog = AlertDialog.Builder(ctx).setTitle("Loading the fridge")
+        val dialog = AlertDialog.Builder(ctx).setTitle(R.string.fridge_loading_title)
         if (until != null) {
-            dialog.setMessage("The door and \"too warm\" alerts are paused until " +
-                    "${SimpleDateFormat("HH:mm", Locale.getDefault()).format(until)}. Anything still on " +
-                    "when they resume is pushed then.")
-                .setPositiveButton("Resume now") { _, _ -> onLoading?.invoke(0) }
-                .setNegativeButton("Keep paused", null)
+            dialog.setMessage(ctx.getString(R.string.fridge_loading_paused, SimpleDateFormat("HH:mm", Locale.getDefault()).format(until)))
+                .setPositiveButton(R.string.fridge_resume_now) { _, _ -> onLoading?.invoke(0) }
+                .setNegativeButton(R.string.fridge_keep_paused, null)
         } else {
-            dialog.setItems(arrayOf("Pause alerts for 1 hour", "Pause alerts for 2 hours")) { _, which ->
+            val items = arrayOf(ctx.getString(R.string.fridge_pause_1h), ctx.getString(R.string.fridge_pause_2h))
+            dialog.setItems(items) { _, which ->
                 onLoading?.invoke(if (which == 0) 60 else 120)
-            }.setNegativeButton("Cancel", null)
+            }.setNegativeButton(R.string.cancel, null)
         }
         dialog.show()
     }
@@ -264,7 +268,8 @@ class PressureCard(b: FragmentHomeBinding) : HomeCard(b) {
         b.pressureValue.text = valueWithUnit(ctx, pressure?.let { "%.0f".format(Locale.US, it) }, "hPa")
         val delta = air.optNum("pressure_3h_change")
         Levels.applyChip(b.pressureChip, delta?.let(Levels::pressureTrend))
-        b.pressureTrend.text = delta?.let { "3 h: %+.1f hPa".format(Locale.US, it) } ?: "3 h: not enough data"
+        b.pressureTrend.text = delta?.let { Txt.get(R.string.pressure_trend, "%+.1f".format(Locale.US, it)) }
+            ?: Txt.get(R.string.pressure_trend_none)
     }
 }
 
@@ -298,16 +303,15 @@ class HourlyCard(b: FragmentHomeBinding) : HomeCard(b) {
 
         val total = byHour.values.sum() / 100.0
         val peak = byHour.filterValues { it > 0 }.maxByOrNull { it.value }
-        b.occSummary.text = buildString {
-            append("≈ %.1f h occupied".format(Locale.US, total))
-            if (peak != null) append(" · busiest %02d:00".format(peak.key))
-        }
+        val hours = "%.1f".format(Locale.US, total)
+        b.occSummary.text = if (peak == null) Txt.get(R.string.occ_today, hours)
+            else Txt.get(R.string.occ_today_busiest, hours, "%02d:00".format(peak.key))
     }
 
     private fun spark(spark: SparklineView, range: TextView, values: List<Double>, fmt: String, unit: String) {
         spark.setPoints(values)
         range.text = if (values.size < 2) "" else
-            "today ${fmt.format(Locale.US, values.min())}–${fmt.format(Locale.US, values.max())}$unit"
+            Txt.get(R.string.today_range, fmt.format(Locale.US, values.min()), fmt.format(Locale.US, values.max()), unit)
     }
 }
 
@@ -317,6 +321,6 @@ class StatsCard(b: FragmentHomeBinding) : HomeCard(b) {
         b.statsAvgTemp.text = valueWithUnit(ctx, stats.optNum("avg_temp")?.let { "%.1f".format(Locale.US, it) }, "°C")
         b.statsAvgHumidity.text = valueWithUnit(ctx, stats.optNum("avg_humidity")?.let { "%.0f".format(Locale.US, it) }, "%")
         b.statsAvgOccupancy.text = valueWithUnit(ctx, stats.optNum("avg_occupancy")?.let { "%.0f".format(Locale.US, it) }, "%")
-        b.statsOccupiedHours.text = stats.optNum("occupied_hours")?.let { HomeFormat.hours(it) } ?: "--"
+        b.statsOccupiedHours.text = stats.optNum("occupied_hours")?.let { HomeFormat.hours(it) } ?: Txt.get(R.string.placeholder_dash)
     }
 }

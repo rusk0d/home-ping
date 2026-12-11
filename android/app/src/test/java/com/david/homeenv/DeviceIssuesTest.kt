@@ -4,9 +4,12 @@ import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 
 class DeviceIssuesTest {
+    @Before fun setUp() = TestTexts.install()
+
     private fun texts(devices: String? = null, restarts: String? = null, server: String? = null) =
         DeviceIssues.list(devices?.let(::JSONArray), restarts?.let(::JSONObject), server?.let(::JSONObject))
             .map { it.text }

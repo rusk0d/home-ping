@@ -1,8 +1,10 @@
 package com.david.homeenv.ui
 
 import com.david.homeenv.R
+import com.david.homeenv.TestTexts
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Before
 import org.junit.Test
 
 /**
@@ -10,10 +12,19 @@ import org.junit.Test
  * web/index.html and the backend's /api/air `band`: a change here must be made there too.
  */
 class LevelsTest {
+    @Before fun setUp() = TestTexts.install()
+
+    @Test fun widgetShortForms() {
+        assertEquals("Stuffy", Txt.get(Levels.co2(1500).short))
+        assertEquals("Poor", Txt.get(Levels.co2(2500).short))
+        assertEquals("Fresh", Txt.get(Levels.co2(500).short))
+        assertEquals("Mould risk", Txt.get(Levels.MOULD_RISK.text))
+    }
+
     @Test fun co2Bands() {
-        assertEquals("Fresh", Levels.co2(799).text)
-        assertEquals("OK", Levels.co2(800).text)
-        assertEquals("OK", Levels.co2(1199).text)
+        assertEquals("Fresh", Txt.get(Levels.co2(799).text))
+        assertEquals("OK", Txt.get(Levels.co2(800).text))
+        assertEquals("OK", Txt.get(Levels.co2(1199).text))
         assertEquals(R.color.poor, Levels.co2(1200).color)
         assertEquals(R.color.poor, Levels.co2(1999).color)
         assertEquals(R.color.bad, Levels.co2(2000).color)
@@ -29,40 +40,40 @@ class LevelsTest {
     }
 
     @Test fun humidityBands() {
-        assertEquals("Very dry", Levels.humidity(29.9).text)
-        assertEquals("Dry", Levels.humidity(30.0).text)
-        assertEquals("Comfortable", Levels.humidity(40.0).text)
-        assertEquals("Comfortable", Levels.humidity(60.0).text)
-        assertEquals("Humid", Levels.humidity(60.1).text)
-        assertEquals("Humid", Levels.humidity(70.0).text)
-        assertEquals("Very humid", Levels.humidity(70.1).text)
+        assertEquals("Very dry", Txt.get(Levels.humidity(29.9).text))
+        assertEquals("Dry", Txt.get(Levels.humidity(30.0).text))
+        assertEquals("Comfortable", Txt.get(Levels.humidity(40.0).text))
+        assertEquals("Comfortable", Txt.get(Levels.humidity(60.0).text))
+        assertEquals("Humid", Txt.get(Levels.humidity(60.1).text))
+        assertEquals("Humid", Txt.get(Levels.humidity(70.0).text))
+        assertEquals("Very humid", Txt.get(Levels.humidity(70.1).text))
     }
 
     @Test fun temperatureBands() {
-        assertEquals("Cold", Levels.temperature(17.9).text)
-        assertEquals("Cool", Levels.temperature(18.0).text)
-        assertEquals("Comfortable", Levels.temperature(20.0).text)
-        assertEquals("Comfortable", Levels.temperature(24.0).text)
-        assertEquals("Warm", Levels.temperature(24.1).text)
-        assertEquals("Warm", Levels.temperature(27.0).text)
-        assertEquals("Hot", Levels.temperature(27.1).text)
+        assertEquals("Cold", Txt.get(Levels.temperature(17.9).text))
+        assertEquals("Cool", Txt.get(Levels.temperature(18.0).text))
+        assertEquals("Comfortable", Txt.get(Levels.temperature(20.0).text))
+        assertEquals("Comfortable", Txt.get(Levels.temperature(24.0).text))
+        assertEquals("Warm", Txt.get(Levels.temperature(24.1).text))
+        assertEquals("Warm", Txt.get(Levels.temperature(27.0).text))
+        assertEquals("Hot", Txt.get(Levels.temperature(27.1).text))
     }
 
     @Test fun fridgeChipFromNodeAlert() {
-        assertEquals("OK", Levels.fridge("").text)
-        assertEquals("Warming", Levels.fridge("warm_low").text)
-        assertEquals("Too warm", Levels.fridge("warm_critical").text)
-        assertEquals("Too warm", Levels.fridge("warm_critical_duration").text)
-        assertEquals("Too cold", Levels.fridge("cold").text)
-        assertEquals("Alert", Levels.fridge("something_new").text)
+        assertEquals("OK", Txt.get(Levels.fridge("").text))
+        assertEquals("Warming", Txt.get(Levels.fridge("warm_low").text))
+        assertEquals("Too warm", Txt.get(Levels.fridge("warm_critical").text))
+        assertEquals("Too warm", Txt.get(Levels.fridge("warm_critical_duration").text))
+        assertEquals("Too cold", Txt.get(Levels.fridge("cold").text))
+        assertEquals("Alert", Txt.get(Levels.fridge("something_new").text))
     }
 
     @Test fun pressureTrend() {
-        assertEquals("Storm likely", Levels.pressureTrend(-3.0).text)
-        assertEquals("Falling", Levels.pressureTrend(-1.0).text)
-        assertEquals("Steady", Levels.pressureTrend(0.0).text)
-        assertEquals("Rising", Levels.pressureTrend(1.0).text)
-        assertEquals("Clearing fast", Levels.pressureTrend(3.0).text)
+        assertEquals("Storm likely", Txt.get(Levels.pressureTrend(-3.0).text))
+        assertEquals("Falling", Txt.get(Levels.pressureTrend(-1.0).text))
+        assertEquals("Steady", Txt.get(Levels.pressureTrend(0.0).text))
+        assertEquals("Rising", Txt.get(Levels.pressureTrend(1.0).text))
+        assertEquals("Clearing fast", Txt.get(Levels.pressureTrend(3.0).text))
     }
 
     @Test fun occupancyColours() {
