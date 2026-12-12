@@ -79,7 +79,8 @@ done
 targets+=("$HELPER")
 if ! remote=$(ssh "$host" "sudo -n $HELPER sums ${targets[*]}"); then
   echo "The deploy helper didn't run on the server. Install it once (as root):" >&2
-  echo "  sudo bash deploy/install-iot-deploy.sh <deploy user>   (deploy/README.md)" >&2
+  echo "  sudo bash deploy/install-iot-deploy.sh <deploy user>" >&2
+  echo "  (or deploy/provision.sh --deploy-user <deploy user>; deploy/README.md)" >&2
   exit 1
 fi
 remote_sum() { awk -v p="$1" '$2 == p { print $1 }' <<< "$remote"; }

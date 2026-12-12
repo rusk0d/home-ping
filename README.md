@@ -227,7 +227,8 @@ The login doesn't need to be root (#522). Every step on the server goes through 
 `/usr/local/sbin/iot-deploy` (`deploy/iot-deploy`), run with `sudo -n`. A sudoers entry lets the
 deploy user run that helper, and only it, without a password. The helper checks each path and
 file name it gets, never touches `.env`, keys, the database or the backups, and unpacks as
-`iot`. Install it once, as root, from a copy of `deploy/` on the server:
+`iot`. `deploy/provision.sh --deploy-user <user>` installs it with the rest of the server; to
+install only the helper, run this once as root, from a copy of `deploy/` on the server:
 
 ```
 sudo bash deploy/install-iot-deploy.sh <deploy user>
