@@ -1,12 +1,14 @@
 """Unusual readings for the time of day (#229, reworked in #297).
 
-Each newly completed hour in `hourly` is checked once: its temperature, humidity and CO₂
+Each newly completed hour in `hourly` is checked once: its temperature and humidity
 averages against the same **local** hour of the day over the last BASELINE_DAYS days (the
 household's rhythm follows the clock on the wall, so across a DST change the UTC hour shifts,
 #302), as a robust z-score (median and MAD). BASELINE_HOURS unusual hours in a row (really
 consecutive: a skipped hour starts over, #302) push "Unusual reading";
 once the metric is back under BASELINE_Z_CLEAR, "Back to normal". Pressure isn't checked:
-it has no daily rhythm, and fronts already push "Pressure falling fast" (#237).
+it has no daily rhythm, and fronts already push "Pressure falling fast" (#237). Nor CO₂
+(#528): it follows who is home and the windows, not the clock. All of its alerts were high CO₂
+with people home, which the air alert covers (AIR_CO2_HIGH), or low CO₂ in an empty flat.
 
 system_state per metric: baseline_count:<metric> (unusual hours in a row),
 baseline_seen:<metric> (the hour it was last checked) and baseline_alerted:<metric>, an
@@ -33,7 +35,6 @@ BASELINE_MAX_AGE_HOURS = 2  # an older newest hour (node down, catch-up) isn't c
 METRICS = {
     "temp": ("temp_avg", "°C", "Temperature", 1.5),
     "humidity": ("humidity_avg", "%", "Humidity", 5.0),
-    "co2": ("co2_avg", "ppm", "CO₂", 100.0),
 }
 
 

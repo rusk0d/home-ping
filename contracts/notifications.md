@@ -399,22 +399,23 @@ The backend's own rule, from the readings (the node's `alert` doesn't know about
 - Tuning: `tools/fridge_door_replay.py` replays the stored raw readings (2 days) through
   `door_step()` and prints the rises and the pushes it would have sent; options override the limits.
 
-### 12. Unusual reading: `BASELINE` (since #229, reworked in #297 and #302)
+### 12. Unusual reading: `BASELINE` (since #229, reworked in #297, #302 and #528)
 
 `baseline.py`, in the summaries loop every 5 min (its own step, after the rollup, #303), but each newly completed hour of `hourly` is
 checked once (`baseline_last_hour`; an hour more than 3 h old isn't, after downtime).
 
-- Metrics: temperature, humidity, CO₂ (`temp_avg`, `humidity_avg`, `co2_avg`; room devices only,
-  #290). Not pressure: no daily rhythm, and fronts push `PRESSURE` already.
+- Metrics: temperature and humidity (`temp_avg`, `humidity_avg`; room devices only, #290). Not
+  pressure: no daily rhythm, and fronts push `PRESSURE` already. Not CO₂ (#528): it follows who
+  is home and the windows, not the clock; high CO₂ with people home is the `AIR` push already.
 - Against the **same local hour of the day** (Budapest time: a DST change doesn't move the
   household's routine, #302) over the 28 days before: robust z-score, median and MAD,
-  the MAD at least 1.5 °C / 5 %RH / 100 ppm. Needs 14 values, so a fresh install stays quiet for
+  the MAD at least 1.5 °C / 5 %RH. Needs 14 values, so a fresh install stays quiet for
   two weeks.
 - `|z| > 3` for **2 consecutive hours** (a skipped hour, node down or no value, starts the count
   over, #302): `Unusual reading` / `Temperature is unusually high for this
   time of day: 30.0 °C (usually 22.0)`. Once under `|z| 2` (hysteresis): `Back to normal` /
   `Temperature is back to normal: 23.0 °C`, only if the alert was sent (a muted one ends quietly).
-- data `{"event": "BASELINE", "device": "temp" | "humidity" | "co2"}`: one slot per metric, the
+- data `{"event": "BASELINE", "device": "temp" | "humidity"}` (`co2` until #528): one slot per metric, the
   recovery replaces the alert. Logs `BASELINE_DEVIATION` / `BASELINE_NORMAL` (device `system`).
 - No cooldown: each metric is checked once an hour. The excursion state is saved only after the
   push went out, so a failed one is retried on the next hour. Switch `baseline`; quiet hours mute it.

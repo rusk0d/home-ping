@@ -405,7 +405,8 @@ def test_issue297_baseline(env):
     z = baseline.check_baseline()
     check(f"unusual hour scored (z={z})", z.get("temp", 0) > baseline.BASELINE_Z)
     check("one unusual hour: no push yet", pushes == [])
-    check("humidity and CO2 normal", abs(z["humidity"]) < 1 and abs(z["co2"]) < 1)
+    check("humidity normal", abs(z["humidity"]) < 1)
+    check("CO2 not checked (#528)", "co2" not in z)
     check("same hour again: not checked twice", baseline.check_baseline() == {}
           and get_state("baseline_count:temp") == "1")
 
