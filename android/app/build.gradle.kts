@@ -77,7 +77,7 @@ kotlin {
 tasks.matching { it.name == "processPreviewGoogleServices" }.configureEach { enabled = false }
 
 dependencies {
-    implementation("androidx.core:core-ktx:1.19.1")
+    implementation("androidx.core:core-ktx:1.20.0")
     implementation("androidx.appcompat:appcompat:1.8.0")
     implementation("com.squareup.okhttp3:okhttp:5.5.1")
     // Firebase versions come from the BoM; the -ktx artifacts are discontinued (#125)
