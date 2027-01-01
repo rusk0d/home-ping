@@ -1,8 +1,8 @@
 # The packages the backend imports. requirements.lock is compiled from this file and is what
 # CI and the server install (README, "Python packages"): change both together.
 Flask==3.1.3
-python-dotenv==1.2.4
+python-dotenv==1.2.5
 firebase-admin==7.8.0
 paho-mqtt==2.2.0
 waitress==3.0.2
-boto3==1.45.6
+boto3==1.45.9
